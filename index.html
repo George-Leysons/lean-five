@@ -164,6 +164,9 @@ th{font-weight:700;font-size:14px}
 .proto{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .proto button{min-height:48px;min-width:72px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font:700 18px "Barlow Condensed",sans-serif}
 .proto button.on{background:var(--day);border-color:var(--day);color:#fff}
+.proto button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:4px 10px}.proto small{font:600 13px Barlow,sans-serif;color:var(--mute);white-space:nowrap}.proto button.on small{color:#fff}
+.ringtxt #ringEnd{color:var(--ink);font-weight:700;margin-top:2px}.ringtxt em{font-style:normal;margin-top:8px;padding:3px 10px;border-radius:12px;background:var(--day);color:#fff;font-size:13px;font-weight:700}.ringtxt em:empty{display:none}
+.stages .at{margin-left:8px;font-size:13px;color:var(--mute);font-weight:600}
 .stages{list-style:none;margin:8px 0 0;padding:0}
 .stages li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);opacity:.62}
 .stages li b{font:700 18px "Barlow Condensed",sans-serif}.stages li p{margin:2px 0 0;font-size:14px;color:var(--mute)}
@@ -584,12 +587,12 @@ function renderFast(){const v=$('#fast'),f=S.meta.fast,goal=f?f.goal:S.meta.goal
   const bars=F.slice(0,14).reverse().map(x=>{const h=(x.e-x.s)/3600e3;return{l:String(new Date(x.e).getDate()),v:h,hi:h>=x.goal*.98,t:`${fmt(h)} h of ${x.goal} h`}});
   const toLocalInput=ms=>{const d=new Date(ms);return `${dkey(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
   v.innerHTML=`<div class="vh"><h1>Fasting</h1></div>
-  <div class="ringwrap"><svg class="ring" viewBox="0 0 240 240" aria-hidden="true"><circle class="trk" cx="120" cy="120" r="${R}"/><circle id="ringP" class="prg" cx="120" cy="120" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 120 120)"/>${marks}</svg><div class="ringtxt"><span id="ringState"></span><b id="ringBig"></b><span id="ringSub"></span></div></div>
+  <div class="ringwrap"><svg class="ring" viewBox="0 0 240 240" aria-hidden="true"><circle class="trk" cx="120" cy="120" r="${R}"/><circle id="ringP" class="prg" cx="120" cy="120" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 120 120)"/>${marks}</svg><div class="ringtxt"><span id="ringState"></span><b id="ringBig"></b><span id="ringSub"></span><span id="ringEnd"></span><em id="ringPhase"></em></div></div>
   <div class="fbtns"><button class="btn day" id="fastBtn">${f?'End fast':`Start ${goal}:${24-goal} fast`}</button></div>
   ${f?`<div class="fedit"><label for="fastStart">Started</label><input type="datetime-local" id="fastStart" value="${toLocalInput(f.s)}" max="${toLocalInput(Date.now())}"></div>`:`<p class="note" style="text-align:center">Forgot to tap start? Start now, then edit the start time.</p>`}
-  <div class="card"><h2>Your plan</h2><div class="proto">${PROTOS.map(h=>`<button data-goal="${h}" class="${h===goal?'on':''}">${h}:${24-h}</button>`).join('')}</div><p class="note">Hours fasting : hours eating. 16:8 is the classic start; work up to 18:6 if it feels good.</p></div>
+  <div class="card"><h2>Your plan</h2><div class="proto">${PROTOS.map(h=>`<button data-goal="${h}" class="${h===goal?'on':''}"><b>${h}:${24-h}</b><small data-end="${h}"></small></button>`).join('')}</div><p class="note"><span id="protoNote"></span> Hours fasting : hours eating. 16:8 is the classic start; work up to 18:6 if it feels good.</p></div>
   <div class="stats"><div class="stat"><small>Goal streak</small><b>${streak(met.map(x=>dkey(new Date(x.e))))}</b><em>days</em></div><div class="stat"><small>Average, last 7</small><b>${fmt(avg)}</b><em>h</em></div><div class="stat"><small>Longest</small><b>${fmt(longest)}</b><em>h</em></div></div>
-  <div class="card"><h2>What’s happening</h2><ol class="stages" id="stages">${STAGES.map(s=>`<li><b>${s[0]} h</b><div><b style="font-size:17px">${s[1]}</b><p>${s[2]}</p></div></li>`).join('')}</ol><p class="note">Timings are rough averages and vary from person to person.</p></div>
+  <div class="card"><h2>What’s happening</h2><ol class="stages" id="stages">${STAGES.map(s=>`<li><b>${s[0]} h</b><div><b style="font-size:17px">${s[1]}</b><span class="at"></span><p>${s[2]}</p></div></li>`).join('')}</ol><p class="note">Timings are rough averages and vary from person to person.</p></div>
   <div class="card"><h2>Last 14 fasts</h2>${bars.length?vbars(bars,'h goal',goal):'<p class="empty">Finish your first fast to start the chart.</p>'}</div>
   <div class="card"><h2>History</h2>${F.length?`<ul class="hist">${F.slice(0,30).map(x=>`<li><div><b>${fmt((x.e-x.s)/3600e3)} h</b> · goal ${x.goal} h<small>${new Date(x.s).toLocaleString('en-CA',{weekday:'short',hour:'numeric',minute:'2-digit'})} to ${new Date(x.e).toLocaleString('en-CA',{weekday:'short',hour:'numeric',minute:'2-digit'})}</small></div><button class="x" data-delfast="${x.s}" data-m="${esc(x._m)}" aria-label="Delete fast">×</button></li>`).join('')}</ul>`:'<p class="empty">No fasts logged yet.</p>'}</div>`;
   updRing()}
@@ -599,7 +602,16 @@ function updRing(){const p=$('#ringP');if(!p)return;const f=S.meta.fast,now=Date
   else{v.style.setProperty('--day','var(--yel)');const lf=lastFast();st='Eating window';
     if(lf){const el=now-lf.e,win=(24-goal)*3600e3;frac=Math.min(el/win,1);big=clock(el);sub=el<win?`${hm(win-el)} left to eat`:`Window closed ${hm(el-win)} ago`}else sub='Pick a plan, then start'}
   p.style.strokeDashoffset=C*(1-frac);$('#ringBig').textContent=big;$('#ringSub').textContent=sub;$('#ringState').textContent=st;
-  let cur=-1;STAGES.forEach((s,i)=>{if(hrs>=s[0])cur=i});[...$('#stages').children].forEach((li,i)=>{li.className=i===cur?'now':i<cur?'past':''})}
+  let cur=-1;STAGES.forEach((s,i)=>{if(hrs>=s[0])cur=i});
+  [...$('#stages').children].forEach((li,i)=>{li.className=i===cur?'now':i<cur?'past':'';const at=li.querySelector('.at');if(at)at.textContent=f?endStr(f.s+STAGES[i][0]*3600e3):''});
+  const lf=f?null:lastFast(),win=(24-goal)*3600e3;
+  $('#ringEnd').textContent=f?`Ends ${endStr(f.s+f.goal*3600e3)}`:lf&&now-lf.e<win?`Next fast from ${endStr(lf.e+win)}`:'';
+  $('#ringPhase').textContent=f&&cur>=0?`Phase: ${STAGES[cur][1]}`:'';
+  const base=f?f.s:now;document.querySelectorAll('#fast [data-end]').forEach(el=>{el.textContent=endStr(base+(+el.dataset.end)*3600e3)});
+  const pn=$('#protoNote');if(pn)pn.textContent=f?'Under each plan: when this fast would end at that length.':'Under each plan: when it would end if you start now.'}
+function endStr(ms){const d=new Date(ms),n=new Date(),t=d.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'});
+  const dd=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+  return dd===0?t:dd===1?`tomorrow ${t}`:dd===-1?`yesterday ${t}`:`${d.toLocaleDateString('en-CA',{weekday:'short'})} ${t}`}
 $('#fast').addEventListener('click',ev=>{const g=ev.target.closest('[data-goal]');
   if(g){S.meta.goal=+g.dataset.goal;if(S.meta.fast)S.meta.fast.goal=S.meta.goal;persist(['meta']);renderFast();return}
   if(ev.target.closest('#fastBtn')){if(S.meta.fast){snapshot();const f=S.meta.fast,e=Date.now(),mk=mkey(dkey());month(mk).fasts.push({s:f.s,e,goal:f.goal});S.meta.fast=null;persist([mk,'meta']);renderFast();toast(`Fast ended · ${fmt((e-f.s)/3600e3)} h`,true)}
