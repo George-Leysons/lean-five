@@ -42,7 +42,7 @@ button{cursor:pointer}
 .logo{width:34px;height:34px;border-radius:9px;display:block}
 .sync{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap}.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}.sync.ok::before{background:var(--good)}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs div{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs div{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 10px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:600}
 nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current=page]{color:var(--ink)}nav.tabs a[aria-current=page] svg{stroke:var(--day)}
@@ -185,6 +185,105 @@ th{font-weight:700;font-size:14px}
 .row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 </style>
 <section class="view" id="progress" aria-label="Progress"></section>
+<style>
+#meals .lead{color:var(--mute);margin:8px 0 0}
+.mcard{margin-top:12px;border-radius:16px;background:var(--card);border-left:6px solid var(--day)}
+.mcard summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px}
+.mcard summary::-webkit-details-marker{display:none}.mcard summary::after{content:"+";font:700 24px Barlow,sans-serif;color:var(--mute)}.mcard[open] summary::after{content:"–"}
+.mcard summary small{display:block;color:var(--mute);font-size:14px;font-weight:500;font-family:Barlow,sans-serif}
+.mcard .in{padding:0 16px 16px}.mcard .in h3{margin:14px 0 4px}.mcard ul,.mcard ol{margin:6px 0 0;padding-left:20px}.mcard li{margin:6px 0}
+.mcard .him{display:block;color:var(--mute);font-size:14px;margin-top:2px}.mcard .him b{color:var(--day)}
+.mcard p{margin:8px 0 0}
+.plate{display:grid;gap:8px;margin-top:8px}.plate div{background:var(--bg);border-radius:12px;padding:10px 12px}.plate b{display:block}.plate span{display:block;font-size:14px;color:var(--mute)}
+.prep label{display:flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--line)}.prep input{width:22px;height:22px;accent-color:var(--day);flex:none;margin:0}
+.prep label.done span{text-decoration:line-through;color:var(--mute)}
+</style>
+<section class="view" id="meals" aria-label="Meals">
+<div class="vh"><h1>Family meals</h1><p class="lead">Whole-food plant-based, one meal for all three. Dairy-, gluten-, peanut- and cumin-free. Cook without salt or heat, scoop the little one’s portion, then season yours.</p></div>
+<div class="card"><h2>Sunday prep</h2><p class="note" style="margin-top:4px">About an hour; makes weekday lunches and dinners 15 minutes. Ticks reset each Monday.</p><div class="prep" id="prep"></div></div>
+
+<details class="mcard"><summary><h2>Build every plate<small>Protein, half veg, carb, fat</small></h2></summary><div class="in">
+<div class="plate">
+<div><b>Protein anchor</b><span>Tofu, tempeh, edamame, lentils, chickpeas, beans, split peas. Training adult ~30–40 g a meal, breastfeeding adult ~25–30 g. Him: soft lentils, mashed beans, tofu fingers.</span></div>
+<div><b>Half the plate veg</b><span>Spinach, kale, broccoli, peppers, carrots, squash. Him: steamed soft or blended in.</span></div>
+<div><b>Whole-food carb</b><span>Rice, quinoa, potatoes, sweet potato, GF oats, buckwheat, rice noodles. More on training days; keep enough while breastfeeding for energy and milk.</span></div>
+<div><b>Whole-food fat</b><span>Avocado, tahini, almond or cashew butter, flax, chia, hemp, walnuts. A little for you; every meal for him.</span></div>
+</div>
+<h3>Watch-outs</h3><ul><li><b>Hidden cumin</b> in garam masala, curry and chili powder, some Thai pastes. Use the blend below.</li><li><b>Hidden gluten:</b> tamari not soy sauce, certified GF oats, no seitan.</li><li><b>Breastfeeding:</b> slow, steady loss while breastfeeding; regular meals, no long fasts without her doctor’s OK.</li></ul>
+<h3>Cumin-free curry blend</h3><p>3 tbsp coriander, 2 tbsp turmeric, 1 tbsp ginger, 1 tbsp sweet paprika, 2 tsp cinnamon, 1 tsp cardamom, 1 tsp black pepper, ½ tsp cloves, ½ tsp nutmeg.</p>
+</div></details>
+
+<details class="mcard"><summary><h2>Breakfast<small>Smoothies, juices, weekend savoury</small></h2></summary><div class="in">
+<h3>Smoothie formula (2 adults + 1 small cup)</h3><ul><li>2 cups fortified soy milk + 2 handfuls greens</li><li>1½ cups frozen fruit + 1 banana</li><li>Protein: ½ block silken tofu, ¾ cup soy yogurt or 3 tbsp hemp</li><li>2 tbsp ground flax or chia, or 1 tbsp almond butter</li><li>Pour his cup, then 1 scoop protein powder <b>each</b> for you two</li></ul>
+<h3>Four to rotate</h3><ol><li><b>Green machine:</b> spinach, mango, banana, hemp, flax, lime</li><li><b>Berry beet:</b> berries, small cooked beet, banana, silken tofu, almond butter</li><li><b>Cinnamon oat:</b> GF oats, banana, 2 dates, almond butter, cinnamon</li><li><b>Golden tropical:</b> pineapple, mango, carrot, turmeric, ginger, silken tofu, chia</li></ol>
+<p><b>Juice:</b> a small veggie-forward extra (carrot, beet, ginger, apple, lemon), not a replacement. Him: water or breast milk; at most a splash in water.</p>
+<h3>Weekends</h3><ul><li>Tofu scramble with spinach and air-fried sweet potato</li><li>Chickpea-flour omelette with peppers</li><li>Buckwheat banana pancakes with soy yogurt and berries</li><li>Overnight GF oats or chia pudding</li></ul>
+</div></details>
+
+<details class="mcard"><summary><h2>Lunch<small>Protein nice cream + savoury bowls</small></h2></summary><div class="in">
+<h3>Protein nice cream (2–3× a week)</h3><ul><li>4 frozen bananas, 3 dates, 1 tbsp blackstrap molasses</li><li>2 tbsp almond or cashew butter</li><li>½ block silken tofu, 1 cup soy yogurt or 3 tbsp hemp</li><li>Splash of soy milk; scoop his, then add 2 tbsp cacao</li></ul>
+<p>Variations: strawberry, mint-spinach-cacao, pumpkin pie spice.</p>
+<h3>Savoury, 10 minutes</h3><ul>
+<li><b>Power bowl:</b> prepped quinoa, chickpeas, greens, roast veg, avocado, lemon-tahini</li>
+<li><b>Chickpea “tuna” mash</b> on GF toast or lettuce <span class="him"><b>Him:</b> mashed smooth, no celery</span></li>
+<li><b>Leftover soup or dal</b> with rice cakes and hummus</li>
+<li><b>Stuffed sweet potato:</b> black beans, salsa, avocado</li>
+<li><b>Rice paper rolls</b> with almond butter–lime–tamari dip <span class="him"><b>Him:</b> tofu, avocado, soft carrot as finger food</span></li>
+<li><b>Hummus plate</b> <span class="him"><b>Him:</b> steamed veg to dip</span></li></ul>
+</div></details>
+
+<details class="mcard"><summary><h2>Dinners<small>12 one-pot and sheet-pan meals</small></h2></summary><div class="in">
+<h3>Curries</h3><ol>
+<li><b>Red lentil and spinach dal</b> — Instant Pot, 10 min prep, 8 min pressure. Lentils, onion, garlic, ginger, tomatoes, curry blend, splash coconut milk, spinach. <span class="him"><b>Him:</b> perfect as is</span></li>
+<li><b>Chickpea and sweet potato coconut curry</b> — 30 min. Light coconut milk, curry blend, kale. <span class="him"><b>Him:</b> mash chickpeas and sweet potato</span></li>
+<li><b>Thai green curry with tofu</b> — 25 min. Tofu, broccoli, peppers, green beans in coconut milk; stir in vegan green paste and basil. <span class="him"><b>Him:</b> scoop before the paste</span></li>
+<li><b>Black bean and squash curry</b> — roast squash, simmer with beans, tomatoes, curry blend, spinach. <span class="him"><b>Him:</b> mash with rice</span></li></ol>
+<h3>Soups</h3><ol start="5">
+<li><b>Thai red lentil and carrot soup</b> — Instant Pot; blend; lime at the table. <span class="him"><b>Him:</b> before the paste, thick as a dip</span></li>
+<li><b>Minestrone with white beans</b> — one pot, 30 min, GF pasta. <span class="him"><b>Him:</b> drain a ladle and mash</span></li>
+<li><b>Smoky split pea soup</b> — Instant Pot, 15 min pressure, smoked paprika, thyme. <span class="him"><b>Him:</b> thicken for spoon-feeding</span></li>
+<li><b>Black bean and sweet potato soup</b> — smoked paprika, oregano, lime, avocado.</li></ol>
+<h3>Thai and Asian bowls</h3><ol start="9">
+<li><b>Peanut-free satay noodles</b> — air-fried tofu, rice noodles, edamame, cabbage, almond butter–lime–tamari–ginger sauce. <span class="him"><b>Him:</b> short noodles, tofu fingers, flattened edamame</span></li>
+<li><b>Tempeh stir-fry</b> — broccoli, snap peas, peppers, tamari, garlic, ginger, sesame, brown rice. <span class="him"><b>Him:</b> before the tamari</span></li></ol>
+<h3>Mediterranean</h3><ol start="11">
+<li><b>Sheet-pan chickpeas and veg</b> — 10 min prep, 35 min bake; potatoes, peppers, onion, zucchini, lemon, oregano, tahini drizzle. <span class="him"><b>Him:</b> soft potato, squashed chickpeas</span></li>
+<li><b>Tuscan white bean and kale stew</b> — 25 min; tomatoes, garlic, rosemary, potatoes. <span class="him"><b>Him:</b> mash with a fork</span></li></ol>
+<p><b>Big salads</b> count as dinner when built on the plate formula: quinoa or lentils, chickpeas or tofu, raw and roast veg, tahini dressing, hemp.</p>
+</div></details>
+
+<details class="mcard"><summary><h2>Snacks<small>With a toddler-safe version</small></h2></summary><div class="in"><ul>
+<li><b>Edamame</b>, steamed or air-fried <span class="him"><b>Him:</b> shelled, squashed flat</span></li>
+<li><b>Roasted chickpeas</b> with smoked paprika <span class="him"><b>Him:</b> soft-cooked, squashed</span></li>
+<li><b>Hummus</b> with veg and GF crackers <span class="him"><b>Him:</b> steamed carrot and cucumber strips</span></li>
+<li><b>Soy yogurt</b>, hemp, berries, chia <span class="him"><b>Him:</b> berries quartered</span></li>
+<li><b>Apple and almond butter</b> <span class="him"><b>Him:</b> grated apple, butter spread thin</span></li>
+<li><b>Energy balls</b>: dates, almond butter, GF oats, hemp <span class="him"><b>Him:</b> no cacao, flattened</span></li>
+<li><b>Baked tofu</b> <span class="him"><b>Him:</b> plain tofu fingers</span></li>
+<li><b>Avocado toast</b> on GF bread <span class="him"><b>Him:</b> toast fingers</span></li>
+<li><b>Trail mix</b> <span class="him"><b>Him:</b> not suitable; ground nuts in porridge instead</span></li></ul>
+<p>After training: a second smoothie with a full scoop, or soy yogurt with hemp and fruit.</p>
+</div></details>
+
+<details class="mcard"><summary><h2>Sample week<small>Breakfast · lunch · dinner</small></h2></summary><div class="in"><ul>
+<li><b>Mon:</b> Green machine · Power bowl · Red lentil dal</li>
+<li><b>Tue:</b> Berry beet · Leftover dal · Satay noodles</li>
+<li><b>Wed:</b> Cinnamon oat · Protein nice cream · Sheet-pan chickpeas</li>
+<li><b>Thu:</b> Golden tropical · Chickpea “tuna” · Thai lentil soup</li>
+<li><b>Fri:</b> Green machine · Soup + hummus plate · Thai green curry</li>
+<li><b>Sat:</b> Tofu scramble · Protein nice cream · Tuscan bean stew</li>
+<li><b>Sun:</b> Buckwheat pancakes · Mediterranean salad · Split pea soup</li></ul></div></details>
+
+<details class="mcard"><summary><h2>For the little one<small>Iron, fat, salt, safety</small></h2></summary><div class="in"><ul>
+<li><b>Iron most meals:</b> lentils, beans, tofu, tahini, molasses, greens, with vitamin C (berries, tomato, pepper).</li>
+<li><b>Fat every meal:</b> avocado, nut and seed butters, flax, chia, a little coconut milk.</li>
+<li><b>Don’t let fibre fill him up:</b> mash beans; include white rice, potatoes, smooth nut butters.</li>
+<li><b>No added salt</b> in his portion; easy on dates and molasses.</li>
+<li><b>Choking safety:</b> no whole nuts, whole grapes or cherry tomatoes, raw carrot or apple chunks, or spoonfuls of nut butter. Seated and supervised.</li>
+<li><b>Ask his doctor or a dietitian</b> about supplement doses and a fortified soy drink as he feeds less.</li></ul>
+<p class="note">General information, not medical advice.</p></div></details>
+</section>
+
 </div>
 
 <style>
@@ -201,6 +300,7 @@ th{font-weight:700;font-size:14px}
 <a href="#today" data-v="today"><svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Today</a>
 <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Plan</a>
 <a href="#walk" data-v="walk"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/></svg>Walk</a>
+<a href="#meals" data-v="meals"><svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0zM9 3c0 2-1.5 3-1.5 5M14 3c0 2-1.5 3-1.5 5"/></svg>Meals</a>
 <a href="#fast" data-v="fast"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Fast</a>
 <a href="#progress" data-v="progress"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 15l4-5 3 3 5-6"/></svg>Progress</a>
 </div></nav>
@@ -672,14 +772,23 @@ $('#progress').addEventListener('click',ev=>{const t=ev.target;
   if(t.closest('#showRs')){$('#rsBox').hidden=!$('#rsBox').hidden;return}
   if(t.closest('#doRs')){try{const o=JSON.parse($('#rsText').value);if(!o||typeof o.m!=='object'||typeof o.meta!=='object')throw 0;snapshot();S=o;persist(['meta',...Object.keys(S.m)]);render();toast('Backup restored',true)}catch(e){toast('That doesn’t look like a Lean Five backup')}}});
 
+/* ---------- meals ---------- */
+const PREP=['Cook a pot of quinoa and one of brown rice','Instant Pot chickpeas and black beans (or open cans)','Press and bake or air-fry a block of tofu','Roast two trays of veg','Make lemon-tahini dressing and the curry blend','Bag and freeze smoothie packs for the week','Slice and freeze ripe bananas for nice cream'];
+function renderMeals(){const wk=dkey(weekStart());const pr=S.meta.prep&&S.meta.prep.wk===wk?S.meta.prep.done:[];
+  $('#prep').innerHTML=PREP.map((t,i)=>`<label class="${pr.includes(i)?'done':''}"><input type="checkbox" data-prep="${i}" ${pr.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}
+$('#meals').addEventListener('change',ev=>{const i=ev.target.dataset&&ev.target.dataset.prep;if(i==null)return;const wk=dkey(weekStart());
+  if(!S.meta.prep||S.meta.prep.wk!==wk)S.meta.prep={wk,done:[]};const d=S.meta.prep.done,n=+i;
+  if(ev.target.checked){if(!d.includes(n))d.push(n)}else S.meta.prep.done=d.filter(x=>x!==n);
+  ev.target.closest('label').classList.toggle('done',ev.target.checked);persist(['meta'])});
+
 /* ---------- routing + boot ---------- */
-const VIEWS=['today','plan','walk','fast','progress'];let view='today';
+const VIEWS=['today','plan','walk','meals','fast','progress'];let view='today';
 function show(){view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
   VIEWS.forEach(v=>$('#'+v).classList.toggle('on',v===view));
   document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===view?'page':'false'));
-  document.documentElement.style.setProperty('--day',view==='plan'?'var(--red)':view==='walk'?'var(--good)':view==='fast'?'var(--yel)':view==='progress'?'var(--blue)':'var(--red)');
+  document.documentElement.style.setProperty('--day',view==='plan'?'var(--red)':view==='walk'||view==='meals'?'var(--good)':view==='fast'?'var(--yel)':view==='progress'?'var(--blue)':'var(--red)');
   renderView()}
-function renderView(){({today:renderToday,plan:renderPlan,walk:renderWalk,fast:renderFast,progress:renderProgress})[view]()}
+function renderView(){({today:renderToday,plan:renderPlan,walk:renderWalk,meals:renderMeals,fast:renderFast,progress:renderProgress})[view]()}
 function render(){renderView()}
 window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});
 setInterval(()=>{tickRest();const l=todayLog(false),sc=$('#sessClock');
