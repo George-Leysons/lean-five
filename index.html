@@ -140,7 +140,7 @@ th{font-weight:700;font-size:14px}
 .vb .b{width:100%;max-width:30px;background:var(--muscle);border-radius:5px 5px 2px 2px;min-height:2px}.vb .b.hi{background:var(--day)}
 .vb em{font-style:normal;font-size:13px;color:var(--mute);height:18px}
 .vb .goal{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.55;margin-bottom:22px;pointer-events:none}
-.vb .goal span{position:absolute;right:0;top:-20px;font-size:13px;font-weight:600}
+.vb .goal{z-index:2}.vb .goal span{position:absolute;right:0;top:-22px;font-size:13px;font-weight:600;background:var(--card);padding:0 4px;border-radius:4px}
 .hist{list-style:none;margin:8px 0 0;padding:0}
 .hist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .hist li div{flex:1}.hist li small{display:block;color:var(--mute);font-size:14px}
@@ -581,6 +581,7 @@ function renderPlan(){const pv=$('#plan');pv.style.setProperty('--day',B?'var(--
   $('#plan').innerHTML=`<div class="vh"><h1>Your week</h1><p>Five 30-minute sessions: two push, two pull, one full-body circuit. This is the default order; on the Today tab you can swap to any session on any day.</p></div>
   <div class="week">${week}</div>
   ${remindersHTML()}
+  ${healthHTML()}
   ${mineHTML}
   <div class="card"><h2>Sessions</h2><p class="note" style="margin-top:4px">Tap a day for the full workout and how to do each move.</p>${cards}</div>
   <div class="card"><h2>Muscle coverage</h2><p class="note" style="margin-top:4px">Filled dot is a main target, ring means it helps. Every major muscle group is a main target at least twice a week.</p><div class="scroll"><table><thead><tr><th>Muscle</th>${days.map(d=>`<th>${DAYN[d]}</th>`).join('')}</tr></thead><tbody>${cov}</tbody></table></div></div>
@@ -655,18 +656,20 @@ function weekStart(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d
 const inThisWeek=k=>{const ws=weekStart(),we=new Date(ws);we.setDate(we.getDate()+6);return k>=dkey(ws)&&k<=dkey(we)};
 function streak(dates){const set=new Set(dates);let d=new Date(),n=0;if(!set.has(dkey(d)))d.setDate(d.getDate()-1);while(set.has(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
 function vbars(items,unit,goal){const max=Math.max(goal||0,...items.map(x=>x.v),1);
-  return `<div class="vb">${goal?`<i class="goal" style="bottom:${goal/max*(100-12)}%"><span>${goal} ${unit}</span></i>`:''}${items.map(x=>`<div class="c" title="${esc(x.t)}"><div class="b ${x.hi?'hi':''}" style="height:${Math.max(x.v/max*100,x.v?3:0)}%"></div><em>${esc(x.l)}</em></div>`).join('')}</div>`}
+  return `<div class="vb">${goal?`<i class="goal" style="bottom:${goal/max*(100-12)}%"><span>${goal.toLocaleString('en-CA')} ${unit}</span></i>`:''}${items.map(x=>`<div class="c" title="${esc(x.t)}"><div class="b ${x.hi?'hi':''}" style="height:${Math.max(x.v/max*100,x.v?3:0)}%"></div><em>${esc(x.l)}</em></div>`).join('')}</div>`}
 function renderWalk(){const v=$('#walk');v.style.setProperty('--day','var(--good)');
   const W=allOf('walks').sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(b.id>a.id?1:-1));const wk=W.filter(w=>inThisWeek(w.d));
   const mins=wk.reduce((a,w)=>a+num(w.min),0),km=wk.reduce((a,w)=>a+num(w.km),0);
   const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d);const m=W.filter(w=>w.d===k).reduce((a,w)=>a+num(w.min),0);days.push({l:String(d.getDate()),v:m,hi:m>=30,t:`${short(k)}: ${m} min`})}
   v.innerHTML=`<div class="vh"><h1>Walks</h1><p>Walk every day: 30 to 60 minutes. It’s the easiest fat-loss win there is.</p></div>
+  ${hcLine()}
   <form class="card form" id="walkForm"><label class="f">Date<input type="date" name="d" value="${dkey()}" max="${dkey()}" required></label><label class="f">Minutes<input type="number" name="min" inputmode="numeric" min="0" placeholder="45"></label>
   <div class="quick wide">${[20,30,45,60].map(n=>`<button type="button" data-min="${n}">${n} min</button>`).join('')}</div>
   <label class="f">Distance (km)<input type="number" name="km" inputmode="decimal" step="any" min="0" placeholder="4.2"></label><label class="f">Steps<input type="number" name="steps" inputmode="numeric" min="0" placeholder="Optional"></label>
   <label class="f wide">Note<input type="text" name="note" maxlength="80" placeholder="Optional, e.g. trail with the family"></label><button class="btn day wide" style="min-height:50px">Log walk</button></form>
-  <div class="stats"><div class="stat"><small>This week</small><b>${fmt(mins)}</b><em>min</em></div><div class="stat"><small>Distance this week</small><b>${fmt(km)}</b><em>km</em></div><div class="stat"><small>Walk streak</small><b>${streak(W.map(w=>w.d))}</b><em>days</em></div></div>
+  <div class="stats">${stepsStat()}<div class="stat"><small>This week</small><b>${fmt(mins)}</b><em>min</em></div><div class="stat"><small>Distance this week</small><b>${fmt(km)}</b><em>km</em></div><div class="stat"><small>Walk streak</small><b>${streak(W.map(w=>w.d))}</b><em>days</em></div></div>
   <div class="card"><h2>Last 14 days</h2><p class="note" style="margin-top:4px">Minutes walked each day. Green bars reached 30 minutes.</p>${vbars(days,'min',30)}</div>
+  ${stepsCard()}
   <div class="card"><h2>History</h2>${W.length?`<ul class="hist">${W.slice(0,30).map(w=>`<li><div><b>${short(w.d)}</b> · ${fmt(num(w.min))} min${num(w.km)?` · ${fmt(num(w.km))} km`:''}${num(w.steps)?` · ${num(w.steps).toLocaleString('en-CA')} steps`:''}${w.note?`<small>${esc(w.note)}</small>`:''}</div><button class="x" data-delwalk="${esc(w.id)}" data-m="${esc(w._m)}" aria-label="Delete walk">×</button></li>`).join('')}</ul>`:'<p class="empty">No walks yet. Log today’s above.</p>'}</div>`}
 $('#walk').addEventListener('click',ev=>{const q=ev.target.closest('[data-min]');if(q){$('#walkForm').min.value=q.dataset.min;return}
   const del=ev.target.closest('[data-delwalk]');if(del){snapshot();const m=S.m[del.dataset.m];m.walks=m.walks.filter(w=>w.id!==del.dataset.delwalk);persist([del.dataset.m]);renderWalk();toast('Walk deleted',true)}});
@@ -765,7 +768,7 @@ function renderProgress(){const v=$('#progress');v.style.setProperty('--day','va
 $('#progress').addEventListener('change',ev=>{if(ev.target.id==='exSel'){selEx=ev.target.value;renderProgress()}
   if(ev.target.id==='rsFile'&&ev.target.files[0]){ev.target.files[0].text().then(t=>{$('#rsText').value=t;toast('Backup loaded: tap Restore this backup')})}});
 $('#progress').addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,d=dkey(),lb=num(f.lb.value);if(!lb)return;
-  month(mkey(d)).body.push({id:Date.now().toString(36),d,lb,waist:num(f.waist.value)});persist([mkey(d)]);renderProgress();toast(`Weigh-in logged · ${fmt(lb)} lb`)});
+  month(mkey(d)).body.push({id:Date.now().toString(36),d,lb,waist:num(f.waist.value)});persist([mkey(d)]);hcSaveWeight(lb);renderProgress();toast(`Weigh-in logged · ${fmt(lb)} lb`)});
 $('#progress').addEventListener('click',ev=>{const t=ev.target;
   const dl=t.closest('[data-dellog]');if(dl){snapshot();const d=dl.dataset.dellog;delete S.m[mkey(d)].logs[d];persist([mkey(d)]);renderProgress();toast('Session deleted',true);return}
   if(t.closest('#dlBk')&&CAP&&NP('Filesystem')&&NP('Share')){const name=`lean-five-backup-${dkey()}.json`;NP('Filesystem').writeFile({path:name,data:JSON.stringify(S),directory:'CACHE',encoding:'utf8'}).then(r=>NP('Share').share({title:'Lean Five backup',url:r.uri,dialogTitle:'Save your backup'})).catch(()=>toast('Couldn’t save the backup file; use Copy backup'));return}
@@ -830,6 +833,54 @@ if(CAP){const LN=NP('LocalNotifications');
   if(LN){try{LN.createChannel({id:'reminders',name:'Reminders',description:'Workout and fasting reminders',importance:4,visibility:1})}catch(e){}}
   setTimeout(()=>{syncFastNative();syncWorkNative()},800);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncFastNative()})}
+
+/* ---------- Samsung Health via Health Connect (Android app) ---------- */
+const HCP=()=>NP('Health');
+const HC_READ=['steps','distance','workouts','weight'],HC_WRITE=['weight'];
+const isoT=ms=>new Date(ms).toISOString();
+async function hcConnect(){const H=HCP();if(!H)return;
+  try{const a=await H.isAvailable();
+    if(!a.available){toast('Install or update Health Connect, then try again');try{await H.openHealthConnectSettings()}catch(e){}return}
+    const st=await H.requestAuthorization({read:HC_READ,write:HC_WRITE,requestHistoryAccess:true});
+    if(!st.readAuthorized||!st.readAuthorized.length){toast('No access was granted');return}
+    S.meta.hc=Object.assign(S.meta.hc||{},{on:true,hist:!!st.historyAccessAuthorized});persist(['meta']);render();await hcSync(true)}
+  catch(e){toast('Couldn’t connect to Health Connect')}}
+let hcBusy=false;
+async function hcSync(manual){const H=HCP(),hc=S.meta.hc;if(!H||!hc||!hc.on||hcBusy)return;
+  if(!manual&&hc.last&&Date.now()-hc.last<15*60e3)return;
+  hcBusy=true;const days=hc.last?7:(hc.hist?90:30),from=new Date();from.setHours(0,0,0,0);from.setDate(from.getDate()-days+1);
+  const start=isoT(+from),end=isoT(Date.now()),touched=new Set();let nW=0,nB=0;
+  try{
+    try{const r=await H.queryAggregated({dataType:'steps',startDate:start,endDate:end,bucket:'day',aggregation:'sum'});
+      (r.samples||[]).forEach(s=>{const d=dkey(new Date(s.startDate)),mk=mkey(d),m=month(mk);m.steps=m.steps||{};const v=Math.round(num(s.value));if(m.steps[d]!==v){m.steps[d]=v;touched.add(mk)}})}catch(e){}
+    try{const r=await H.queryWorkouts({startDate:start,endDate:end,limit:300});
+      (r.workouts||[]).filter(w=>w.workoutType==='walking'||w.workoutType==='hiking').forEach(w=>{const id='hc_'+(w.platformId||w.startDate),d=dkey(new Date(w.startDate)),mk=mkey(d),m=month(mk);
+        if(m.walks.some(x=>x.id===id))return;
+        m.walks.push({id,d,min:Math.round(num(w.duration)/60),km:Math.round(num(w.totalDistance)/100)/10,steps:0,note:w.workoutType==='hiking'?'Hike · Samsung Health':'Samsung Health',src:'hc'});touched.add(mk);nW++})}catch(e){}
+    try{const r=await H.readSamples({dataType:'weight',startDate:start,endDate:end,limit:200});
+      (r.samples||[]).filter(s=>s.sourceId!=='app.leanfive.trainer').forEach(s=>{const id='hc_'+(s.platformId||s.startDate),d=dkey(new Date(s.startDate)),mk=mkey(d),m=month(mk);
+        if(m.body.some(x=>x.id===id))return;
+        m.body.push({id,d,lb:Math.round(num(s.value)*2.20462*10)/10,waist:0,src:'hc'});touched.add(mk);nB++})}catch(e){}
+    S.meta.hc.last=Date.now();persist(['meta',...touched]);
+    if(manual)toast(nW||nB?`Synced ${nW} walk${nW===1?'':'s'} and ${nB} weigh-in${nB===1?'':'s'}`:'Synced with Samsung Health');
+    if(view==='walk'||view==='progress'||view==='plan')render()}
+  finally{hcBusy=false}}
+async function hcSaveWeight(lb){const H=HCP(),hc=S.meta.hc;if(!H||!hc||!hc.on)return;
+  try{await H.saveSample({dataType:'weight',value:Math.round(lb/2.20462*100)/100,startDate:isoT(Date.now())})}catch(e){}}
+function healthHTML(){if(!CAP)return'';const hc=S.meta.hc;
+  return `<div class="card"><h2>Samsung Health</h2>${hc&&hc.on
+    ?`<p class="note" style="margin-top:4px">Connected through Health Connect. Daily steps, walks and weigh-ins come in automatically${hc.last?`; last synced ${endStr(hc.last)}`:''}. Weigh-ins you log here go to Samsung Health too.</p><div class="row2"><button class="btn day sm" data-hc="sync">Sync now</button><button class="btn ghost sm" data-hc="perm">Manage access</button></div>`
+    :`<p class="note" style="margin-top:4px">Bring in daily steps, walks and weigh-ins from Samsung Health, and send your weigh-ins back. Your data stays on your phone.</p><p class="note">First, in Samsung Health: Settings → Health Connect → allow it to share steps, exercise and weight.</p><button class="btn day" data-hc="conn" style="margin-top:10px;width:100%;min-height:50px">Connect Samsung Health</button>`}</div>`}
+const allSteps=()=>Object.assign({},...Object.keys(S.m).map(k=>S.m[k].steps||{}));
+function stepsStat(){const st=allSteps();if(!Object.keys(st).length)return'';return `<div class="stat"><small>Steps today</small><b>${(st[dkey()]||0).toLocaleString('en-CA')}</b></div>`}
+function stepsCard(){const st=allSteps();if(!Object.keys(st).length)return'';const items=[];
+  for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d),v=st[k]||0;items.push({l:String(d.getDate()),v,hi:v>=8000,t:`${short(k)}: ${v.toLocaleString('en-CA')} steps`})}
+  return `<div class="card"><h2>Steps, last 14 days</h2><p class="note" style="margin-top:4px">From Samsung Health. Green bars reached 8,000 steps.</p>${vbars(items,'steps',8000)}</div>`}
+function hcLine(){const hc=S.meta.hc;if(!CAP||!hc||!hc.on)return'';
+  return `<div class="tools" style="margin-top:12px"><span>Samsung Health${hc.last?` · synced ${endStr(hc.last)}`:''}</span><button class="btn ghost sm" data-hc="sync">Sync now</button></div>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-hc]');if(!b)return;const a=b.dataset.hc;
+  if(a==='conn')hcConnect();else if(a==='sync')hcSync(true);else if(a==='perm'){const H=HCP();if(H)H.openHealthConnectSettings().catch(()=>{})}});
+if(CAP){setTimeout(()=>hcSync(false),1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)hcSync(false)})}
 
 /* ---------- routing + boot ---------- */
 const VIEWS=['today','plan','walk','meals','fast','progress'];let view='today';
