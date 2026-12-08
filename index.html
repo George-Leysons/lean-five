@@ -580,6 +580,7 @@ function renderPlan(){const pv=$('#plan');pv.style.setProperty('--day',B?'var(--
   const mineHTML=`<div class="card" style="--day:var(--cus)"><h2>My workouts</h2><p class="note" style="margin-top:4px">Build your own from ${nLib} dumbbell and bodyweight moves. Each one shows how long it will take.</p>${mine.length?`<ul class="hist">${mine.map(c=>{const P=customToPlan(c),mu=musclesOf(P);return `<li><div><b>${esc(P.t)}</b><small>About ${estMin(P)} min · ${P.blocks.length} exercise${P.blocks.length===1?'':'s'} · ${mu.p.slice(0,4).map(m=>MUS[m]).join(', ')}</small><div class="row2" style="margin-top:8px"><button class="btn day sm" data-use="${c.id}">Do today</button><button class="btn ghost sm" data-edit="${c.id}">Edit</button></div></div><button class="x" data-delw="${c.id}" aria-label="Delete workout">×</button></li>`}).join('')}</ul>`:''}<button class="btn day" id="newW" style="margin-top:12px;width:100%;min-height:50px">Build a workout</button></div>`;
   $('#plan').innerHTML=`<div class="vh"><h1>Your week</h1><p>Five 30-minute sessions: two push, two pull, one full-body circuit. This is the default order; on the Today tab you can swap to any session on any day.</p></div>
   <div class="week">${week}</div>
+  ${remindersHTML()}
   ${mineHTML}
   <div class="card"><h2>Sessions</h2><p class="note" style="margin-top:4px">Tap a day for the full workout and how to do each move.</p>${cards}</div>
   <div class="card"><h2>Muscle coverage</h2><p class="note" style="margin-top:4px">Filled dot is a main target, ring means it helps. Every major muscle group is a main target at least twice a week.</p><div class="scroll"><table><thead><tr><th>Muscle</th>${days.map(d=>`<th>${DAYN[d]}</th>`).join('')}</tr></thead><tbody>${cov}</tbody></table></div></div>
@@ -713,12 +714,12 @@ function endStr(ms){const d=new Date(ms),n=new Date(),t=d.toLocaleTimeString('en
   const dd=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
   return dd===0?t:dd===1?`tomorrow ${t}`:dd===-1?`yesterday ${t}`:`${d.toLocaleDateString('en-CA',{weekday:'short'})} ${t}`}
 $('#fast').addEventListener('click',ev=>{const g=ev.target.closest('[data-goal]');
-  if(g){S.meta.goal=+g.dataset.goal;if(S.meta.fast)S.meta.fast.goal=S.meta.goal;persist(['meta']);renderFast();return}
-  if(ev.target.closest('#fastBtn')){if(S.meta.fast){snapshot();const f=S.meta.fast,e=Date.now(),mk=mkey(dkey());month(mk).fasts.push({s:f.s,e,goal:f.goal});S.meta.fast=null;persist([mk,'meta']);renderFast();toast(`Fast ended · ${fmt((e-f.s)/3600e3)} h`,true)}
-    else{S.meta.fast={s:Date.now(),goal:S.meta.goal||16};persist(['meta']);renderFast();toast('Fast started')}return}
+  if(g){S.meta.goal=+g.dataset.goal;if(S.meta.fast)S.meta.fast.goal=S.meta.goal;persist(['meta']);renderFast();syncFastNative();return}
+  if(ev.target.closest('#fastBtn')){if(S.meta.fast){snapshot();const f=S.meta.fast,e=Date.now(),mk=mkey(dkey());month(mk).fasts.push({s:f.s,e,goal:f.goal});S.meta.fast=null;persist([mk,'meta']);renderFast();syncFastNative();toast(`Fast ended · ${fmt((e-f.s)/3600e3)} h`,true)}
+    else{S.meta.fast={s:Date.now(),goal:S.meta.goal||16};persist(['meta']);renderFast();toast('Fast started');notifyOK(true).then(()=>syncFastNative())}return}
   const del=ev.target.closest('[data-delfast]');if(del){snapshot();const m=S.m[del.dataset.m];m.fasts=m.fasts.filter(x=>String(x.s)!==del.dataset.delfast);persist([del.dataset.m]);renderFast();toast('Fast deleted',true)}});
 $('#fast').addEventListener('change',ev=>{if(ev.target.id!=='fastStart'||!S.meta.fast)return;const t=new Date(ev.target.value).getTime();
-  if(!isFinite(t)||t>Date.now()){toast('Start time has to be in the past');return}S.meta.fast.s=t;persist(['meta']);renderFast()});
+  if(!isFinite(t)||t>Date.now()){toast('Start time has to be in the past');return}S.meta.fast.s=t;persist(['meta']);renderFast();syncFastNative()});
 
 /* ---------- progress ---------- */
 const draws=new WeakMap();const ro=new ResizeObserver(es=>es.forEach(e=>{const d=draws.get(e.target);if(d)d()}));
@@ -767,6 +768,7 @@ $('#progress').addEventListener('submit',ev=>{ev.preventDefault();const f=ev.tar
   month(mkey(d)).body.push({id:Date.now().toString(36),d,lb,waist:num(f.waist.value)});persist([mkey(d)]);renderProgress();toast(`Weigh-in logged · ${fmt(lb)} lb`)});
 $('#progress').addEventListener('click',ev=>{const t=ev.target;
   const dl=t.closest('[data-dellog]');if(dl){snapshot();const d=dl.dataset.dellog;delete S.m[mkey(d)].logs[d];persist([mkey(d)]);renderProgress();toast('Session deleted',true);return}
+  if(t.closest('#dlBk')&&CAP&&NP('Filesystem')&&NP('Share')){const name=`lean-five-backup-${dkey()}.json`;NP('Filesystem').writeFile({path:name,data:JSON.stringify(S),directory:'CACHE',encoding:'utf8'}).then(r=>NP('Share').share({title:'Lean Five backup',url:r.uri,dialogTitle:'Save your backup'})).catch(()=>toast('Couldn’t save the backup file; use Copy backup'));return}
   if(t.closest('#dlBk')){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`lean-five-backup-${dkey()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup downloaded');return}
   if(t.closest('#copyBk')){const txt=JSON.stringify(S);navigator.clipboard.writeText(txt).then(()=>toast('Backup copied')).catch(()=>{$('#rsBox').hidden=false;$('#rsText').value=txt;$('#rsText').select();toast('Select all and copy the text below')});return}
   if(t.closest('#showRs')){$('#rsBox').hidden=!$('#rsBox').hidden;return}
@@ -780,6 +782,54 @@ $('#meals').addEventListener('change',ev=>{const i=ev.target.dataset&&ev.target.
   if(!S.meta.prep||S.meta.prep.wk!==wk)S.meta.prep={wk,done:[]};const d=S.meta.prep.done,n=+i;
   if(ev.target.checked){if(!d.includes(n))d.push(n)}else S.meta.prep.done=d.filter(x=>x!==n);
   ev.target.closest('label').classList.toggle('done',ev.target.checked);persist(['meta'])});
+
+/* ---------- Android app: notifications ---------- */
+const CAP=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?window.Capacitor:null;
+const NP=n=>(CAP&&CAP.Plugins&&CAP.Plugins[n])||null;
+const REL='https://github.com/George-Leysons/lean-five/releases/latest';
+const rem=()=>Object.assign({workOn:false,workTime:'06:30',workDays:[1,2,3,4,5],fastLive:true,fastDone:true,winEnd:true},S.meta.remind||{});
+async function notifyOK(ask){const LN=NP('LocalNotifications');if(!LN)return false;
+  try{let p=await LN.checkPermissions();if(p.display!=='granted'&&ask)p=await LN.requestPermissions();return p.display==='granted'}catch(e){return false}}
+async function sched(list){const LN=NP('LocalNotifications');if(!LN||!list.length||!(await notifyOK(false)))return;
+  try{await LN.schedule({notifications:list.map(n=>Object.assign({smallIcon:'ic_stat_leanfive',iconColor:'#e0342a',channelId:'reminders'},n))})}catch(e){}}
+async function syncFastNative(){const LN=NP('LocalNotifications'),FT=NP('FastTimer');if(!LN)return;const R=rem();
+  try{await LN.cancel({notifications:[{id:2001},{id:2002}]})}catch(e){}
+  const f=S.meta.fast;
+  if(f){const end=f.s+f.goal*3600e3;
+    if(R.fastLive&&FT&&await notifyOK(false)){try{await FT.start({startMs:f.s,goalMinutes:f.goal*60,title:`Fasting · ${f.goal}:${24-f.goal} plan`,text:Date.now()<end?`Ends ${endStr(end)}`:`Goal reached at ${endStr(end)}`})}catch(e){}}
+    else if(FT){try{await FT.stop()}catch(e){}}
+    if(R.fastDone&&end>Date.now()+5000)await sched([{id:2001,title:`${f.goal}-hour fast complete`,body:'Nice work. Break your fast with a protein-forward meal.',schedule:{at:new Date(end),allowWhileIdle:true}}]);
+  }else{if(FT){try{await FT.stop()}catch(e){}}
+    const lf=lastFast(),goal=S.meta.goal||16;
+    if(lf&&R.winEnd){const close=lf.e+(24-goal)*3600e3;if(close-30*60e3>Date.now())await sched([{id:2002,title:'Eating window closes in 30 minutes',body:`Your next ${goal}:${24-goal} fast starts at ${endStr(close)}.`,schedule:{at:new Date(close-30*60e3),allowWhileIdle:true}}])}}}
+async function syncWorkNative(){const LN=NP('LocalNotifications');if(!LN)return;const R=rem();
+  try{await LN.cancel({notifications:[0,1,2,3,4,5,6].map(d=>({id:1000+d}))})}catch(e){}
+  if(!R.workOn)return;const[hh,mm]=String(R.workTime||'06:30').split(':').map(Number);
+  await sched(R.workDays.map(d=>{const P=PLAN[d];return{id:1000+d,title:P?`Time to train: ${P.t}`:'Time to move',
+    body:P?`${P.focus}. About ${estMin(P)} minutes.`:'Pick any session, or get a good walk in.',schedule:{on:{weekday:d+1,hour:hh,minute:mm},allowWhileIdle:true}}}))}
+function remindersHTML(){
+  if(!CAP)return `<div class="card"><h2>Reminders</h2><p class="note" style="margin-top:4px">Workout reminders and a live fasting timer in your notification drop-down are in the Android app. <a href="${REL}">Download the latest Android app</a> (open on your phone, then install LeanFive.apk).</p></div>`;
+  const R=rem();
+  return `<div class="card" id="remCard"><h2>Reminders</h2>
+  <label class="chk"><input type="checkbox" id="rWork" ${R.workOn?'checked':''}>Workout reminder</label>
+  <label class="bl" style="margin-top:4px">Time<input type="time" id="rTime" value="${esc(R.workTime)}"></label>
+  <div class="seg">${[1,2,3,4,5,6,0].map(d=>`<button data-rday="${d}" class="${R.workDays.includes(d)?'on':''}">${DAYN[d]}</button>`).join('')}</div>
+  <label class="chk"><input type="checkbox" id="rLive" ${R.fastLive?'checked':''}>Live fasting timer in the notification drop-down</label>
+  <label class="chk"><input type="checkbox" id="rDone" ${R.fastDone?'checked':''}>Alert when a fast is complete</label>
+  <label class="chk"><input type="checkbox" id="rWin" ${R.winEnd?'checked':''}>Alert 30 minutes before the eating window closes</label>
+  <p class="note" id="rPerm"></p></div>`}
+async function saveRem(patch){S.meta.remind=Object.assign(rem(),patch);persist(['meta']);
+  const ok=await notifyOK(true);const pm=$('#rPerm');if(pm)pm.textContent=ok?'':'Notifications are off for Lean Five. Turn them on in Settings → Apps → Lean Five → Notifications.';
+  await syncWorkNative();await syncFastNative()}
+$('#plan').addEventListener('change',ev=>{const t=ev.target;
+  if(t.id==='rWork')saveRem({workOn:t.checked});else if(t.id==='rTime'&&t.value)saveRem({workTime:t.value});
+  else if(t.id==='rLive')saveRem({fastLive:t.checked});else if(t.id==='rDone')saveRem({fastDone:t.checked});else if(t.id==='rWin')saveRem({winEnd:t.checked})});
+$('#plan').addEventListener('click',ev=>{const b=ev.target.closest('[data-rday]');if(!b)return;const d=+b.dataset.rday,R=rem();
+  const days=R.workDays.includes(d)?R.workDays.filter(x=>x!==d):[...R.workDays,d];b.classList.toggle('on');saveRem({workDays:days})});
+if(CAP){const LN=NP('LocalNotifications');
+  if(LN){try{LN.createChannel({id:'reminders',name:'Reminders',description:'Workout and fasting reminders',importance:4,visibility:1})}catch(e){}}
+  setTimeout(()=>{syncFastNative();syncWorkNative()},800);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncFastNative()})}
 
 /* ---------- routing + boot ---------- */
 const VIEWS=['today','plan','walk','meals','fast','progress'];let view='today';
@@ -796,7 +846,7 @@ setInterval(()=>{tickRest();const l=todayLog(false),sc=$('#sessClock');
   if(view==='fast')updRing()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view!=='today')render()});
 show();setSync(window.claude?'Saved on this device':'Saved on this phone');
-if(!window.claude){if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+if(!window.claude&&!CAP){if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
 
 (async()=>{if(!(window.claude&&window.claude.use))return;setSync('Connecting…');
   const timer=setTimeout(()=>setSync('Saved on this device'),10000);

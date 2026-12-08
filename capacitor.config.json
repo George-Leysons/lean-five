@@ -1,0 +1,9 @@
+{
+  "appId": "app.leanfive.trainer",
+  "appName": "Lean Five",
+  "webDir": "www",
+  "android": { "backgroundColor": "#ffffff" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_leanfive", "iconColor": "#e0342a" }
+  }
+}
