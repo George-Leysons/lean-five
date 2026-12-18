@@ -17,7 +17,7 @@
    PICTURE: a front/back muscle map lit in the day's plate colour; a big fasting ring
    COLOUR and TYPE: white or near-black ground, plate red / blue / yellow; Barlow Condensed + Barlow
    LAYOUT: one phone-width column, slim top bar, thumb-reach tab bar at the bottom */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f12);--ink:light-dark(#14161a,#f1f1ee);--mute:light-dark(#5a5f6b,#a4a9b4);--line:light-dark(#e3e4e8,#2a2c33);--card:light-dark(#f3f4f6,#17191e);--body:light-dark(#eceef1,#1f2228);--muscle:light-dark(#d3d6dd,#363a44);--red:#e0342a;--blue:light-dark(#1d55f0,#4f7fff);--yel:#f2b200;--good:light-dark(#0b8a4a,#41cf88);--cus:light-dark(#0b8a7a,#2fc7b0);--day:var(--red)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f12);--ink:light-dark(#14161a,#f1f1ee);--mute:light-dark(#5a5f6b,#a4a9b4);--line:light-dark(#e3e4e8,#2a2c33);--card:light-dark(#f3f4f6,#17191e);--body:light-dark(#eceef1,#1f2228);--muscle:light-dark(#d3d6dd,#363a44);--red:#e0342a;--blue:light-dark(#1d55f0,#4f7fff);--yel:#f2b200;--good:light-dark(#0b8a4a,#41cf88);--cardio:light-dark(#0b7d86,#33c2cc);--cus:light-dark(#0b8a7a,#2fc7b0);--day:var(--red)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -387,6 +387,10 @@ widerow:{n:'Wide bent-over row',eq:'db',sets:3,lo:8,hi:12,p:['upperback','should
 sldl:{n:'Single-leg Romanian deadlift',eq:'db',sets:3,lo:8,hi:10,side:1,p:['hamstrings','glutes'],s:['lowerback','abs'],cue:'Dumbbell in the hand opposite your standing leg. Hinge with the back leg long and hips square.'},
 inccurl:{n:'Incline dumbbell curl',eq:'db',sets:2,lo:10,hi:12,p:['biceps'],s:['forearms'],cue:'Bench at about 45°, arms hanging straight down. Curl without letting your elbows move forward.'},
 backext:{n:'Ball back extension',eq:'bw',sets:2,lo:12,hi:15,p:['lowerback','glutes'],s:['hamstrings','upperback'],cue:'Hips on the ball, feet braced against a wall. Lift your chest to a straight line, no higher.'},
+dbfsquat:{n:'Dumbbell front squat',eq:'db',sets:4,lo:6,hi:8,p:['quads','glutes'],s:['abs','upperback'],cue:'A dumbbell on each shoulder, elbows high. Sit down between your heels with your chest tall, then drive up.'},
+rowZ2:{n:'Steady row',eq:'cardio',unit:'m',mins:30,plan:'30 min at a pace you could chat at, 18–22 strokes a minute. Legs, then body, then arms. Log total metres.',p:['lats','quads','upperback'],s:['glutes','hamstrings','biceps','abs']},
+bikeZ:{n:'Bike tempo ride',eq:'cardio',unit:'cal',mins:32,plan:'5 min easy, then 3 rounds of 6 min moderately hard and 2 min easy, then 3 min easy. Log total calories.',p:['quads'],s:['glutes','hamstrings','calves']},
+endure:{n:'Long endurance session',eq:'cardio',unit:'km',mins:50,plan:'45–60 min, easy enough to chat the whole way: a brisk outdoor walk or hike, or 20 min row + 20 min bike + 5 min rebounder. Log minutes and distance.',p:['quads','glutes'],s:['calves','hamstrings','lats']},
 rowF:{n:'Rower 5-minute piece',eq:'cardio',unit:'m',mins:5,plan:'5 min steady at a pace you could hold for 2,000 m. Log metres and beat it next week.',p:['lats','quads'],s:['upperback','glutes','hamstrings','biceps']}
 ,
 dbfly:{n:'Dumbbell fly',eq:'db',sets:3,lo:10,hi:12,p:['chest'],s:['shoulders'],cue:'Lie on the bench, arms up with a slight elbow bend. Open wide until you feel a chest stretch, then hug back up.'},
@@ -429,13 +433,38 @@ const PLAN={
 4:{t:'Push B',kind:'push',focus:'Shoulders, upper chest, triceps, legs and core',warm:['3 min easy bike','1 min rebounder, then 10 bodyweight squats'],blocks:[{l:'A',r:3,rest:60,ex:['incline','bss']},{l:'B',r:3,rest:60,ex:['arnold','sumo']},{l:'C',r:2,rest:45,ex:['skull','rollout']}],fin:'bikeB'},
 5:{t:'Pull B',kind:'pull',focus:'Lats, upper back, biceps and glutes',warm:['3 min easy row','1 min rebounder, then 10 hip hinges'],blocks:[{l:'A',r:3,rest:60,ex:['pullover','hipthrust']},{l:'B',r:3,rest:60,ex:['widerow','sldl']},{l:'C',r:2,rest:45,ex:['inccurl','backext']}],fin:'rowF'}
 };
-const KIND={push:'var(--red)',pull:'var(--blue)',full:'var(--yel)',custom:'var(--cus)'};
-const UNIT={m:'metres',cal:'calories',rounds:'rounds'},UNS={m:'m',cal:'cal',rounds:'rounds'};
+const PLAN_Y={
+y1:{t:'Weights A',kind:'push',focus:'Full body, strength',warm:['4 min easy row, building pace','10 bodyweight squats and 10 arm circles each way'],blocks:[
+ {l:'A',r:4,rest:75,ex:['dbfsquat','row1'],ovx:{dbfsquat:{sets:4,lo:6,hi:8},row1:{sets:4,lo:6,hi:8}}},
+ {l:'B',r:4,rest:75,ex:['bench','rdl'],ovx:{bench:{sets:4,lo:6,hi:8},rdl:{sets:4,lo:6,hi:8}}},
+ {l:'C',r:2,rest:60,ex:['bss','plank'],ovx:{bss:{sets:2,lo:8,hi:10},plank:{sets:2,lo:30,hi:60}}}],fin:null},
+y2:{t:'Cardio 1',kind:'cardio',focus:'Steady-state rowing',main:1,warm:[],blocks:[
+ {l:'A',name:'Core',r:2,rest:30,ex:['deadbug','sideplank'],ovx:{deadbug:{sets:2},sideplank:{sets:2}}}],fin:'rowZ2'},
+y3:{t:'Weights B',kind:'pull',focus:'Full body, muscle',warm:['4 min easy bike','10 hip hinges and 10 arm swings'],blocks:[
+ {l:'A',r:3,rest:60,ex:['incline','csrow'],ovx:{incline:{sets:3,lo:10,hi:12},csrow:{sets:3,lo:10,hi:12}}},
+ {l:'B',r:3,rest:60,ex:['rlunge','hipthrust'],ovx:{rlunge:{sets:3,lo:10,hi:12},hipthrust:{sets:3,lo:12,hi:15}}},
+ {l:'C',circuit:1,r:2,rest:45,ex:['lateral','skull','inccurl'],ovx:{lateral:{sets:2},skull:{sets:2},inccurl:{sets:2}}}],fin:null},
+y4:{t:'Cardio 2',kind:'cardio',focus:'Cycling',main:1,warm:[],blocks:[
+ {l:'A',name:'Core',r:2,rest:30,ex:['rollout','ballcrunch'],ovx:{rollout:{sets:2},ballcrunch:{sets:2}}}],fin:'bikeZ'},
+y5:{t:'Weights C',kind:'full',focus:'Full body, athletic',warm:['4 min rebounder: jog, twists, jumping jacks','10 squats and 10 hip hinges'],blocks:[
+ {l:'Circuit',circuit:1,r:3,rest:75,ex:['thruster','renegade','jumpsquat','swing','pushup'],ovx:{thruster:{sets:3},renegade:{sets:3},jumpsquat:{sets:3},swing:{sets:3},pushup:{sets:3}}},
+ {l:'B',name:'Carry and core',r:2,rest:45,ex:['farmer','climber'],ovx:{farmer:{sets:2},climber:{sets:2}}}],fin:'rowA'},
+y6:{t:'Cardio 3',kind:'cardio',focus:'Longer endurance',main:1,warm:[],blocks:[],fin:'endure'}
+};
+const PROGRAMS={
+ year:{name:'Year-round, 6 days',intro:'Three full-body weights days (strength, muscle, athletic), three cardio days and a rest day on Sunday. On the Today tab you can swap to any session on any day.',sched:{1:'y1',2:'y2',3:'y3',4:'y4',5:'y5',6:'y6'}},
+ classic:{name:'Push / pull, 5 days',intro:'Five 30-minute sessions: two push, two pull, one full-body circuit, with walks at the weekend. On the Today tab you can swap to any session on any day.',sched:{1:'1',2:'2',3:'3',4:'4',5:'5'}}};
+const prog=()=>PROGRAMS[S.meta.program]||PROGRAMS.year;
+const schedKey=wd=>prog().sched[wd]||'';
+const progDays=()=>Object.keys(prog().sched).map(Number);
+const dayOf=k=>{const s=prog().sched;const w=Object.keys(s).find(d=>s[d]===k);return w==null?null:+w};
+const KIND={push:'var(--red)',pull:'var(--blue)',full:'var(--yel)',custom:'var(--cus)',cardio:'var(--cardio)'};
+const UNIT={m:'metres',cal:'calories',rounds:'rounds',km:'km'},UNS={m:'m',cal:'cal',rounds:'rounds',km:'km'};
 const EQL={db:'Dumbbell',bw:'Bodyweight',cardio:'Cardio'};
 const WARM=['3 min easy row or bike','1 min rebounder, then arm circles and hip hinges'];
 function customToPlan(c){return{t:c.name||'My workout',kind:'custom',custom:1,focus:'',warm:c.warm?WARM:[],blocks:c.ex.filter(x=>EX[x.id]).map((x,i)=>({l:String(i+1),r:x.sets,rest:c.rest,ex:[x.id],ov:{sets:x.sets,lo:x.lo,hi:x.hi}})),fin:c.fin&&EX[c.fin]?c.fin:null,finMins:c.fin?c.finMins:0}}
-function getPlan(k){if(k==null||k==='')return null;k=String(k);if(PLAN[k])return PLAN[k];const c=(S.meta.custom||[]).find(x=>x.id===k);return c?customToPlan(c):null}
-const spec=(P,id)=>{const b=P.blocks.find(b=>b.ex.includes(id));return Object.assign({},EX[id],b&&b.ov?b.ov:{})};
+function getPlan(k){if(k==null||k==='')return null;k=String(k);if(PLAN[k])return PLAN[k];if(PLAN_Y[k])return PLAN_Y[k];const c=(S.meta.custom||[]).find(x=>x.id===k);return c?customToPlan(c):null}
+const spec=(P,id)=>{const b=P.blocks.find(b=>b.ex.includes(id));return Object.assign({},EX[id],b&&b.ov?b.ov:{},b&&b.ovx&&b.ovx[id]?b.ovx[id]:{})};
 const planEx=P=>[...P.blocks.flatMap(b=>b.ex),...(P.fin?[P.fin]:[])];
 const exList=d=>{const P=getPlan(d);return P?planEx(P):[]};
 function musclesOf(P){const p=new Set(),s=new Set(),L=planEx(P);L.forEach(id=>EX[id].p.forEach(m=>p.add(m)));L.forEach(id=>EX[id].s.forEach(m=>{if(!p.has(m))s.add(m)}));return{p:[...p],s:[...s]}}
@@ -501,18 +530,18 @@ function exCard(P,id,tag,b,isLast,l,k){const e=spec(P,id),a=advise(id,k,e),cur=(
   const tgt=`${e.sets} × ${e.lo}–${e.hi}${e.time?' s':''}${e.side?' per side':''}`+(b.circuit?'':P.custom?` · rest ${b.rest} s between sets`:isLast?` · rest ${b.rest} s after`:' · then straight to the next');
   return `<article class="ex"><header><span class="tag">${tag}</span><div><h3>${e.n}</h3><p class="tgt">${tgt}</p></div></header><p class="how"><b>How:</b> ${e.cue}</p><p class="last">${esc(a.h)}${a.msg?` <span class="${a.up?'up':'hold'}">${esc(a.msg)}</span>`:''}</p>${Array.from({length:e.sets},(_,i)=>setRow(e,id,i,a,cur[i])).join('')}</article>`}
 function cardioCard(P,id,l,k){const e=EX[id],a=advise(id,k),c=(l&&l.cardio&&l.cardio[id])||{},mins=finMins(P);
-  return `<section class="blk"><h2>Finisher <small>${mins} min</small></h2><article class="ex cardio"><header><span class="tag">F</span><div><h3>${e.n}</h3><p class="tgt">${mins} min finisher</p></div></header><p class="how"><b>How:</b> ${e.plan}</p><p class="last">${esc(a.h)}</p><div class="set ${c.ok?'ok':''}" data-ex="${id}" data-i="c"><label class="fld"><input data-f="min" type="number" inputmode="decimal" step="any" min="0" value="${esc(c.min??'')}" placeholder="${mins}" aria-label="Minutes"><span>min</span></label><label class="fld"><input data-f="out" type="number" inputmode="numeric" min="0" value="${esc(c.out??'')}" placeholder="${esc(a.out||'')}" aria-label="Output"><span>${UNIT[e.unit]}</span></label><button class="tick" data-tick aria-label="Finisher done">${CHECK}</button></div></article></section>`}
+  return `<section class="blk"><h2>${P.main?'Main session':'Finisher'} <small>${mins} min</small></h2><article class="ex cardio"><header><span class="tag">F</span><div><h3>${e.n}</h3><p class="tgt">${mins} min finisher</p></div></header><p class="how"><b>How:</b> ${e.plan}</p><p class="last">${esc(a.h)}</p><div class="set ${c.ok?'ok':''}" data-ex="${id}" data-i="c"><label class="fld"><input data-f="min" type="number" inputmode="decimal" step="any" min="0" value="${esc(c.min??'')}" placeholder="${mins}" aria-label="Minutes"><span>min</span></label><label class="fld"><input data-f="out" type="number" inputmode="decimal" step="any" min="0" value="${esc(c.out??'')}" placeholder="${esc(a.out||'')}" aria-label="Output"><span>${UNIT[e.unit]}</span></label><button class="tick" data-tick aria-label="Finisher done">${CHECK}</button></div></article></section>`}
 function countDone(l,d){if(!l)return 0;const P=getPlan(d);let n=0;
   if(!P){Object.values(l.sets||{}).forEach(ss=>n+=(ss||[]).filter(x=>x&&x.ok).length);Object.values(l.cardio||{}).forEach(c=>{if(c&&c.ok)n++});return n}
   planEx(P).forEach(id=>{const e=spec(P,id);if(e.eq==='cardio'){if(l.cardio&&l.cardio[id]&&l.cardio[id].ok)n++}else n+=((l.sets&&l.sets[id])||[]).slice(0,e.sets).filter(x=>x&&x.ok).length});return n}
 function doneKeys(){const s=new Set();allLogs().forEach(([d,l])=>{if(inThisWeek(d)&&l.day!=null&&(l.done||countDone(l,l.day)>0))s.add(String(l.day))});return s}
-function chipsHTML(){const dn=doneKeys(),keys=['1','2','3','4','5',...(S.meta.custom||[]).map(c=>c.id)];
-  return keys.map(k=>{const P=getPlan(k);if(!P)return'';return `<button class="chip ${k===selDay?'on':''}" data-day="${k}" style="--day:${KIND[P.kind]}"><b>${PLAN[k]?DAYN[+k]:'Mine'}${dn.has(k)?' ✓':''}</b><span>${esc(P.t)}</span></button>`}).join('')}
+function chipsHTML(){const dn=doneKeys(),keys=[...progDays().map(d=>schedKey(d)),...(S.meta.custom||[]).map(c=>c.id)];
+  return keys.map(k=>{const P=getPlan(k);if(!P)return'';return `<button class="chip ${k===selDay?'on':''}" data-day="${k}" style="--day:${KIND[P.kind]}"><b>${dayOf(k)!=null?DAYN[dayOf(k)]:'Mine'}${dn.has(k)?' ✓':''}</b><span>${esc(P.t)}</span></button>`}).join('')}
 function sessHTML(l){const tot=totalSets(selDay),done=countDone(l,selDay);
   const clk=!l||!l.start?'Not started':l.done?`${l.dur} min`:'0:00';
   return `<div><small>Session</small><b id="sessClock">${clk}</b></div><div><div class="meter"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div><span class="cnt">${done} of ${tot} sets done</span></div><button class="btn ${l&&l.done?'ghost':'day'}" id="sessBtn">${!l||!l.start?'Start':l.done?'Reopen':'Finish'}</button>`}
 function renderToday(){const now=new Date(),wd=now.getDay(),k=dkey(now),l=todayLog(false),v=$('#today');
-  const sched=wd>=1&&wd<=5?String(wd):'';
+  const sched=schedKey(wd);
   if(selDay==null)selDay=l&&l.day!=null&&getPlan(l.day)?String(l.day):sched;
   if(selDay&&!getPlan(selDay))selDay=sched;
   const when=now.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'});
@@ -520,16 +549,17 @@ function renderToday(){const now=new Date(),wd=now.getDay(),k=dkey(now),l=todayL
   if(!selDay){v.style.setProperty('--day','var(--good)');
     v.innerHTML=`<div class="hero"><div><p class="when">${when}</p><h1>Recovery day<span></span></h1><p class="focus">Walk, stretch, sleep. Muscle is built on the days off.</p></div>${bodyMap()}</div><div class="restday"><h2>Today’s job</h2><ul><li>Walk 45–60 minutes, outdoors if you can.</li><li>Optional: 10 easy minutes on the rebounder plus hip and shoulder mobility.</li><li>Protein at every meal to hold on to muscle while you lean out.</li></ul><div class="row2"><a class="btn day" href="#walk" style="display:inline-flex;align-items:center;text-decoration:none">Log a walk</a></div></div><div class="blk"><p class="note">Missed a session this week, or want to train anyway? Pick one below.</p></div>${pick}`;return}
   const P=getPlan(selDay),mu=musclesOf(P),est=estMin(P);v.style.setProperty('--day',KIND[P.kind]);
-  const other=sched&&selDay!==sched?`<p class="note">${DAYN[wd]}’s scheduled session is ${PLAN[sched].t}; you’ve swapped to ${esc(P.t)}.</p>`:'';
+  const other=sched&&selDay!==sched?`<p class="note">${DAYN[wd]}’s scheduled session is ${getPlan(sched).t}; you’ve swapped to ${esc(P.t)}.</p>`:'';
   const body=P.custom?`<section class="blk"><h2>Workout <small>${P.blocks.length} exercise${P.blocks.length===1?'':'s'} · rest ${P.blocks[0]?P.blocks[0].rest:60} s between sets</small></h2>${P.blocks.map((b,i)=>exCard(P,b.ex[0],String(i+1),b,true,l,k)).join('')}</section>`
-    :P.blocks.map(b=>`<section class="blk"><h2>${b.circuit?'Circuit':'Superset '+b.l} <small>${b.r} rounds · rest ${b.rest} s ${b.circuit?'after each round':'after each pair'}</small></h2>${b.ex.map((id,i)=>exCard(P,id,b.circuit?String(i+1):b.l+(i+1),b,i===b.ex.length-1,l,k)).join('')}</section>`).join('');
+    :P.blocks.map(b=>`<section class="blk"><h2>${b.name||(b.circuit?'Circuit':'Superset '+b.l)} <small>${b.r} rounds · rest ${b.rest} s ${b.circuit?'after each round':'after each pair'}</small></h2>${b.ex.map((id,i)=>exCard(P,id,b.circuit?String(i+1):b.l+(i+1),b,i===b.ex.length-1,l,k)).join('')}</section>`).join('');
   v.innerHTML=`<div class="hero"><div><p class="when">${when}</p><h1>${esc(P.t)}<span></span></h1><p class="focus">${P.custom?'Your own workout':P.focus} · about ${est} min</p><div class="legend">${mu.p.length?`<div><b></b>${mu.p.map(m=>MUS[m]).join(', ')}</div>`:''}${mu.s.length?`<div><b class="s"></b>Also: ${mu.s.map(m=>MUS[m]).join(', ')}</div>`:''}</div></div>${bodyMap(mu.p,mu.s)}</div>
   ${pick}${other}
   <div class="sess" id="sess">${sessHTML(l)}</div>
   <div class="tools"><span>Sets save under today’s date, whichever session you pick.</span><button class="btn ghost sm" id="resetBtn">Reset today</button></div>
   ${P.warm.length?`<section class="blk"><h2>Warm-up <small>4 min</small></h2><label class="warm"><input type="checkbox" id="warmChk" ${l&&l.warm?'checked':''}><span>${P.warm.join('<br>')}</span></label></section>`:''}
+  ${P.main&&P.fin?cardioCard(P,P.fin,l,k):''}
   ${body}
-  ${P.fin?cardioCard(P,P.fin,l,k):''}
+  ${!P.main&&P.fin?cardioCard(P,P.fin,l,k):''}
   <div class="finish"><button class="btn day" id="finBtn">${l&&l.done?'Session saved':'Finish workout'}</button></div>`}
 function updSess(){const s=$('#sess');if(s)s.innerHTML=sessHTML(todayLog(false));const f=$('#finBtn');const l=todayLog(false);if(f)f.textContent=l&&l.done?'Session saved':'Finish workout'}
 function finish(){const l=todayLog(true);l.day=selDay;if(!l.start)l.start=Date.now();
@@ -568,18 +598,21 @@ $('#restSkip').onclick=()=>{rest=null;$('#rest').hidden=true};
 let B=null;const LQ={q:'',eq:'all',mu:''};
 const blankDraft=()=>({id:'c'+Date.now().toString(36),name:'',ex:[],rest:60,warm:true,fin:'',finMins:5});
 function renderPlan(){const pv=$('#plan');pv.style.setProperty('--day',B?'var(--cus)':'var(--red)');if(B){renderBuilder();return}
-  const days=[1,2,3,4,5];
-  const week=[...days.map(d=>`<div style="border-top-color:${KIND[PLAN[d].kind]}"><b>${DAYN[d]}</b><span>${PLAN[d].t}</span></div>`),'<div><b>Sat</b><span>Walk</span></div>','<div><b>Sun</b><span>Walk</span></div>'].join('');
-  const cov=Object.keys(MUS).map(m=>`<tr><td>${MUS[m]}</td>${days.map(d=>{const mu=dayMuscles(d);return `<td style="--c:${KIND[PLAN[d].kind]}">${mu.p.includes(m)?'<span class="dot p" title="Main target"></span>':mu.s.includes(m)?'<span class="dot s" title="Helps"></span>':''}</td>`}).join('')}</tr>`).join('');
-  const cards=days.map(d=>{const P=PLAN[d],mu=dayMuscles(d),f=EX[P.fin];
+  const days=progDays(),PG=prog();
+  const week=[1,2,3,4,5,6,0].map(d=>{const P=getPlan(schedKey(d));return P?`<div style="border-top-color:${KIND[P.kind]}"><b>${DAYN[d]}</b><span>${P.t}</span></div>`:`<div><b>${DAYN[d]}</b><span>${PG===PROGRAMS.year?'Rest':'Walk'}</span></div>`}).join('');
+  const cov=Object.keys(MUS).map(m=>`<tr><td>${MUS[m]}</td>${days.map(d=>{const mu=dayMuscles(schedKey(d));return `<td style="--c:${KIND[getPlan(schedKey(d)).kind]}">${mu.p.includes(m)?'<span class="dot p" title="Main target"></span>':mu.s.includes(m)?'<span class="dot s" title="Helps"></span>':''}</td>`}).join('')}</tr>`).join('');
+  const cards=days.map(d=>{const P=getPlan(schedKey(d)),mu=musclesOf(P),f=P.fin?EX[P.fin]:null;
     return `<details class="day-card" style="--day:${KIND[P.kind]}"><summary><div><h2>${DAYN[d]} · ${P.t}</h2><p>${P.focus} · about ${estMin(P)} min</p></div>${bodyMap(mu.p,mu.s,false)}</summary><div class="in">
-    <h3>Warm-up · 4 min</h3><ol>${P.warm.map(w=>`<li>${w}</li>`).join('')}</ol>
-    ${P.blocks.map(b=>`<h3 style="margin-top:14px">${b.circuit?'Circuit':'Superset '+b.l} · ${b.r} rounds, rest ${b.rest} s</h3><ol>${b.ex.map(id=>{const e=EX[id];return `<li><b>${e.n}</b> · ${e.sets} × ${e.lo}–${e.hi}${e.side?' per side':''}<small>${e.cue}</small></li>`}).join('')}</ol>`).join('')}
-    <h3 style="margin-top:14px">Finisher · ${f.mins} min</h3><ol><li><b>${f.n}</b><small>${f.plan}</small></li></ol></div></details>`}).join('');
+    ${P.warm.length?`<h3>Warm-up · 4 min</h3><ol>${P.warm.map(w=>`<li>${w}</li>`).join('')}</ol>`:''}
+    ${P.main&&f?`<h3>Main session · ${f.mins} min</h3><ol><li><b>${f.n}</b><small>${f.plan}</small></li></ol>`:''}
+    ${P.blocks.map(b=>`<h3 style="margin-top:14px">${b.name||(b.circuit?'Circuit':'Superset '+b.l)} · ${b.r} rounds, rest ${b.rest} s</h3><ol>${b.ex.map(id=>{const e=spec(P,id);return `<li><b>${e.n}</b> · ${e.sets} × ${e.lo}–${e.hi}${e.time?' s':''}${e.side?' per side':''}<small>${e.cue}</small></li>`}).join('')}</ol>`).join('')}
+    ${!P.main&&f?`<h3 style="margin-top:14px">Finisher · ${f.mins} min</h3><ol><li><b>${f.n}</b><small>${f.plan}</small></li></ol>`:''}</div></details>`}).join('');
+  const progHTML=`<div class="card"><h2>Program</h2><div class="seg">${Object.keys(PROGRAMS).map(k=>`<button data-prog="${k}" class="${PROGRAMS[k]===PG?'on':''}">${PROGRAMS[k].name}</button>`).join('')}</div><p class="note">Your logged sessions and charts stay the same whichever program you pick.</p></div>`;
   const mine=S.meta.custom||[],nLib=Object.values(EX).filter(e=>e.eq!=='cardio').length;
   const mineHTML=`<div class="card" style="--day:var(--cus)"><h2>My workouts</h2><p class="note" style="margin-top:4px">Build your own from ${nLib} dumbbell and bodyweight moves. Each one shows how long it will take.</p>${mine.length?`<ul class="hist">${mine.map(c=>{const P=customToPlan(c),mu=musclesOf(P);return `<li><div><b>${esc(P.t)}</b><small>About ${estMin(P)} min · ${P.blocks.length} exercise${P.blocks.length===1?'':'s'} · ${mu.p.slice(0,4).map(m=>MUS[m]).join(', ')}</small><div class="row2" style="margin-top:8px"><button class="btn day sm" data-use="${c.id}">Do today</button><button class="btn ghost sm" data-edit="${c.id}">Edit</button></div></div><button class="x" data-delw="${c.id}" aria-label="Delete workout">×</button></li>`}).join('')}</ul>`:''}<button class="btn day" id="newW" style="margin-top:12px;width:100%;min-height:50px">Build a workout</button></div>`;
-  $('#plan').innerHTML=`<div class="vh"><h1>Your week</h1><p>Five 30-minute sessions: two push, two pull, one full-body circuit. This is the default order; on the Today tab you can swap to any session on any day.</p></div>
+  $('#plan').innerHTML=`<div class="vh"><h1>Your week</h1><p>${PG.intro}</p></div>
   <div class="week">${week}</div>
+  ${progHTML}
   ${remindersHTML()}
   ${healthHTML()}
   ${mineHTML}
@@ -618,6 +651,7 @@ function renderBLib(){const q=LQ.q.trim().toLowerCase();
   const ids=Object.keys(EX).filter(id=>{const e=EX[id];if(e.eq==='cardio')return false;if(LQ.eq!=='all'&&e.eq!==LQ.eq)return false;if(LQ.mu&&!e.p.includes(LQ.mu)&&!e.s.includes(LQ.mu))return false;return !q||e.n.toLowerCase().includes(q)||e.p.some(m=>MUS[m].toLowerCase().includes(q))}).sort((a,b)=>EX[a].n.localeCompare(EX[b].n));
   $('#bLib').innerHTML=ids.length?ids.map(id=>{const e=EX[id],inn=B.ex.some(x=>x.id===id);return `<button class="lib ${inn?'in':''}" data-badd="${id}"><div><b>${e.n}</b><small>${EQL[e.eq]} · ${e.p.map(m=>MUS[m]).join(', ')}</small></div><span>${inn?'Added ✓':'+ Add'}</span></button>`}).join(''):'<p class="empty">No matches.</p>'}
 const PV=$('#plan');
+PV.addEventListener('click',ev=>{const b=ev.target.closest('[data-prog]');if(!b)return;S.meta.program=b.dataset.prog;persist(['meta']);selDay=null;renderPlan();toast(`Program: ${prog().name}`);if(typeof syncWorkNative==='function')syncWorkNative()});
 PV.addEventListener('click',ev=>{const t=ev.target;
   if(t.closest('#newW')){B=blankDraft();renderPlan();window.scrollTo(0,0);return}
   const ed=t.closest('[data-edit]');if(ed){const c=(S.meta.custom||[]).find(x=>x.id===ed.dataset.edit);if(c){B=JSON.parse(JSON.stringify(c));renderPlan();window.scrollTo(0,0)}return}
@@ -754,9 +788,9 @@ function renderProgress(){const v=$('#progress');v.style.setProperty('--day','va
   const vol={};Object.keys(MUS).forEach(m=>vol[m]=0);
   wk.forEach(([d,l])=>Object.entries(l.sets||{}).forEach(([id,ss])=>{const n=(ss||[]).filter(x=>x&&x.ok).length;if(!EX[id])return;EX[id].p.forEach(m=>vol[m]+=n);EX[id].s.forEach(m=>vol[m]+=n/2)}));
   const vmax=Math.max(10,...Object.values(vol));
-  const inPlan=new Set([1,2,3,4,5].flatMap(d=>exList(d)));const opts=[1,2,3,4,5].map(d=>`<optgroup label="${DAYN[d]} · ${PLAN[d].t}">${exList(d).map(id=>`<option value="${id}" ${id===selEx?'selected':''}>${EX[id].n}</option>`).join('')}</optgroup>`).join('')+`<optgroup label="More exercises">${Object.keys(EX).filter(id=>!inPlan.has(id)).sort((a,b)=>EX[a].n.localeCompare(EX[b].n)).map(id=>`<option value="${id}" ${id===selEx?'selected':''}>${EX[id].n}</option>`).join('')}</optgroup>`;
+  const inPlan=new Set(progDays().flatMap(d=>exList(schedKey(d))));const opts=progDays().map(d=>`<optgroup label="${DAYN[d]} · ${getPlan(schedKey(d)).t}">${exList(schedKey(d)).map(id=>`<option value="${id}" ${id===selEx?'selected':''}>${EX[id].n}</option>`).join('')}</optgroup>`).join('')+`<optgroup label="More exercises">${Object.keys(EX).filter(id=>!inPlan.has(id)).sort((a,b)=>EX[a].n.localeCompare(EX[b].n)).map(id=>`<option value="${id}" ${id===selEx?'selected':''}>${EX[id].n}</option>`).join('')}</optgroup>`;
   v.innerHTML=`<div class="vh"><h1>Progress</h1><p>Every set you tick lands here. Watch the lines climb.</p></div>
-  <div class="stats"><div class="stat"><small>Workouts this week</small><b>${sessions}</b><em>of 5</em></div><div class="stat"><small>Walked this week</small><b>${fmt(walkKm)}</b><em>km</em></div><div class="stat"><small>Average fast</small><b>${fmt(favg)}</b><em>h</em></div><div class="stat"><small>Bodyweight</small><b>${bl?fmt(num(bl.lb)):'–'}</b><em>${bl?`lb${B.length>1?` (${bdiff>0?'+':''}${fmt(bdiff)})`:''}`:''}</em></div></div>
+  <div class="stats"><div class="stat"><small>Workouts this week</small><b>${sessions}</b><em>of ${progDays().length}</em></div><div class="stat"><small>Walked this week</small><b>${fmt(walkKm)}</b><em>km</em></div><div class="stat"><small>Average fast</small><b>${fmt(favg)}</b><em>h</em></div><div class="stat"><small>Bodyweight</small><b>${bl?fmt(num(bl.lb)):'–'}</b><em>${bl?`lb${B.length>1?` (${bdiff>0?'+':''}${fmt(bdiff)})`:''}`:''}</em></div></div>
   <div class="card"><h2>Strength</h2><select class="sel" id="exSel" aria-label="Exercise" style="margin-top:10px">${opts}</select>
   <p class="note">${e.eq==='db'?'Heaviest dumbbell used each session':e.eq==='bw'?'Best set (reps) each session':'Total output each session'}${series.length>1?` · <b style="color:var(--ink)">${ch>=0?'+':''}${fmt(ch)} ${unit}</b> since ${series[0].l}`:''}</p>
   <div class="fig"><svg id="exChart" role="img" aria-label="${esc(e.n)} progress"></svg></div></div>
@@ -808,7 +842,7 @@ async function syncFastNative(){const LN=NP('LocalNotifications'),FT=NP('FastTim
 async function syncWorkNative(){const LN=NP('LocalNotifications');if(!LN)return;const R=rem();
   try{await LN.cancel({notifications:[0,1,2,3,4,5,6].map(d=>({id:1000+d}))})}catch(e){}
   if(!R.workOn)return;const[hh,mm]=String(R.workTime||'06:30').split(':').map(Number);
-  await sched(R.workDays.map(d=>{const P=PLAN[d];return{id:1000+d,title:P?`Time to train: ${P.t}`:'Time to move',
+  await sched(R.workDays.map(d=>{const P=getPlan(schedKey(d));return{id:1000+d,title:P?`Time to train: ${P.t}`:'Time to move',
     body:P?`${P.focus}. About ${estMin(P)} minutes.`:'Pick any session, or get a good walk in.',schedule:{on:{weekday:d+1,hour:hh,minute:mm},allowWhileIdle:true}}}))}
 function remindersHTML(){
   if(!CAP)return `<div class="card"><h2>Reminders</h2><p class="note" style="margin-top:4px">Workout reminders and a live fasting timer in your notification drop-down are in the Android app. <a href="${REL}">Download the latest Android app</a> (open on your phone, then install LeanFive.apk).</p></div>`;
