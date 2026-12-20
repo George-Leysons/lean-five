@@ -17,7 +17,7 @@
    PICTURE: a front/back muscle map lit in the day's plate colour; a big fasting ring
    COLOUR and TYPE: white or near-black ground, plate red / blue / yellow; Barlow Condensed + Barlow
    LAYOUT: one phone-width column, slim top bar, thumb-reach tab bar at the bottom */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f12);--ink:light-dark(#14161a,#f1f1ee);--mute:light-dark(#5a5f6b,#a4a9b4);--line:light-dark(#e3e4e8,#2a2c33);--card:light-dark(#f3f4f6,#17191e);--body:light-dark(#eceef1,#1f2228);--muscle:light-dark(#d3d6dd,#363a44);--red:#e0342a;--blue:light-dark(#1d55f0,#4f7fff);--yel:#f2b200;--good:light-dark(#0b8a4a,#41cf88);--cardio:light-dark(#0b7d86,#33c2cc);--cus:light-dark(#0b8a7a,#2fc7b0);--day:var(--red)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f12);--ink:light-dark(#14161a,#f1f1ee);--mute:light-dark(#5a5f6b,#a4a9b4);--line:light-dark(#e3e4e8,#2a2c33);--card:light-dark(#f3f4f6,#17191e);--body:light-dark(#eceef1,#1f2228);--muscle:light-dark(#d3d6dd,#363a44);--red:#e0342a;--blue:light-dark(#1d55f0,#4f7fff);--yel:#f2b200;--good:light-dark(#0b8a4a,#41cf88);--water:light-dark(#1f7fd1,#5cb0ff);--cardio:light-dark(#0b7d86,#33c2cc);--cus:light-dark(#0b8a7a,#2fc7b0);--day:var(--red)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -93,6 +93,10 @@ nav.tabs a[aria-current=page]{color:var(--ink)}nav.tabs a[aria-current=page] svg
 .set.ok .tick{background:var(--day);border-color:var(--day)}.set.ok .tick svg{stroke:#fff}.set.ok .fld{border-color:color-mix(in srgb,var(--day) 45%,var(--line))}
 .finish{display:flex;gap:10px;margin-top:22px}.finish .btn{flex:1;min-height:52px;font-size:18px}
 .restday{background:var(--card);border-radius:18px;padding:18px;margin-top:14px}.restday ul{margin:8px 0 0;padding-left:20px}
+.water{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;--day:var(--water)}
+.wtop{display:flex;justify-content:space-between;align-items:center;gap:12px}.wtop b{font:800 30px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.cups{display:flex;gap:6px}.cup{width:40px;height:64px}.cup .bd{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}.cup .lq{fill:var(--water)}
+.wbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;margin-top:12px}.wbtns .btn{padding:0 8px;min-height:48px}.wbtns small{display:block;font-size:13px;font-weight:600;opacity:.85}
 </style>
 <section class="view" id="today" aria-label="Today"></section>
 
@@ -547,12 +551,13 @@ function renderToday(){const now=new Date(),wd=now.getDay(),k=dkey(now),l=todayL
   const when=now.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'});
   const pick=`<div class="pickh"><h2>Choose a session</h2><span>Swap to any one, any day · ✓ done this week</span></div><div class="chips" role="group" aria-label="Choose session">${chipsHTML()}</div>`;
   if(!selDay){v.style.setProperty('--day','var(--good)');
-    v.innerHTML=`<div class="hero"><div><p class="when">${when}</p><h1>Recovery day<span></span></h1><p class="focus">Walk, stretch, sleep. Muscle is built on the days off.</p></div>${bodyMap()}</div><div class="restday"><h2>Today’s job</h2><ul><li>Walk 45–60 minutes, outdoors if you can.</li><li>Optional: 10 easy minutes on the rebounder plus hip and shoulder mobility.</li><li>Protein at every meal to hold on to muscle while you lean out.</li></ul><div class="row2"><a class="btn day" href="#walk" style="display:inline-flex;align-items:center;text-decoration:none">Log a walk</a></div></div><div class="blk"><p class="note">Missed a session this week, or want to train anyway? Pick one below.</p></div>${pick}`;return}
+    v.innerHTML=`<div class="hero"><div><p class="when">${when}</p><h1>Recovery day<span></span></h1><p class="focus">Walk, stretch, sleep. Muscle is built on the days off.</p></div>${bodyMap()}</div>${waterHTML()}<div class="restday"><h2>Today’s job</h2><ul><li>Walk 45–60 minutes, outdoors if you can.</li><li>Optional: 10 easy minutes on the rebounder plus hip and shoulder mobility.</li><li>Protein at every meal to hold on to muscle while you lean out.</li></ul><div class="row2"><a class="btn day" href="#walk" style="display:inline-flex;align-items:center;text-decoration:none">Log a walk</a></div></div><div class="blk"><p class="note">Missed a session this week, or want to train anyway? Pick one below.</p></div>${pick}`;return}
   const P=getPlan(selDay),mu=musclesOf(P),est=estMin(P);v.style.setProperty('--day',KIND[P.kind]);
   const other=sched&&selDay!==sched?`<p class="note">${DAYN[wd]}’s scheduled session is ${getPlan(sched).t}; you’ve swapped to ${esc(P.t)}.</p>`:'';
   const body=P.custom?`<section class="blk"><h2>Workout <small>${P.blocks.length} exercise${P.blocks.length===1?'':'s'} · rest ${P.blocks[0]?P.blocks[0].rest:60} s between sets</small></h2>${P.blocks.map((b,i)=>exCard(P,b.ex[0],String(i+1),b,true,l,k)).join('')}</section>`
     :P.blocks.map(b=>`<section class="blk"><h2>${b.name||(b.circuit?'Circuit':'Superset '+b.l)} <small>${b.r} rounds · rest ${b.rest} s ${b.circuit?'after each round':'after each pair'}</small></h2>${b.ex.map((id,i)=>exCard(P,id,b.circuit?String(i+1):b.l+(i+1),b,i===b.ex.length-1,l,k)).join('')}</section>`).join('');
   v.innerHTML=`<div class="hero"><div><p class="when">${when}</p><h1>${esc(P.t)}<span></span></h1><p class="focus">${P.custom?'Your own workout':P.focus} · about ${est} min</p><div class="legend">${mu.p.length?`<div><b></b>${mu.p.map(m=>MUS[m]).join(', ')}</div>`:''}${mu.s.length?`<div><b class="s"></b>Also: ${mu.s.map(m=>MUS[m]).join(', ')}</div>`:''}</div></div>${bodyMap(mu.p,mu.s)}</div>
+  ${waterHTML()}
   ${pick}${other}
   <div class="sess" id="sess">${sessHTML(l)}</div>
   <div class="tools"><span>Sets save under today’s date, whichever session you pick.</span><button class="btn ghost sm" id="resetBtn">Reset today</button></div>
@@ -614,6 +619,7 @@ function renderPlan(){const pv=$('#plan');pv.style.setProperty('--day',B?'var(--
   <div class="week">${week}</div>
   ${progHTML}
   ${remindersHTML()}
+  ${waterSetHTML()}
   ${healthHTML()}
   ${mineHTML}
   <div class="card"><h2>Sessions</h2><p class="note" style="margin-top:4px">Tap a day for the full workout and how to do each move.</p>${cards}</div>
@@ -795,6 +801,7 @@ function renderProgress(){const v=$('#progress');v.style.setProperty('--day','va
   <p class="note">${e.eq==='db'?'Heaviest dumbbell used each session':e.eq==='bw'?'Best set (reps) each session':'Total output each session'}${series.length>1?` · <b style="color:var(--ink)">${ch>=0?'+':''}${fmt(ch)} ${unit}</b> since ${series[0].l}`:''}</p>
   <div class="fig"><svg id="exChart" role="img" aria-label="${esc(e.n)} progress"></svg></div></div>
   <div class="card"><h2>Sets per muscle this week</h2><p class="note" style="margin-top:4px">Main-target sets count 1, helper sets count ½. Most muscles grow well on 10–20 a week.</p><div class="hb">${Object.keys(MUS).map(m=>`<div><span>${MUS[m]}</span><i><em style="width:${vol[m]/vmax*100}%"></em></i><span>${fmt(vol[m])}</span></div>`).join('')}</div></div>
+  ${waterChart()}
   <div class="card"><h2>Bodyweight</h2><form class="form" id="bodyForm" style="margin-top:10px"><label class="f">Weight (lb)<input type="number" name="lb" inputmode="decimal" step="any" min="0" required placeholder="${bl?esc(bl.lb):'lb'}"></label><label class="f">Waist (in)<input type="number" name="waist" inputmode="decimal" step="any" min="0" placeholder="Optional"></label><button class="btn day wide">Log weigh-in</button></form><p class="note">Weigh in first thing, same day each week. For lean-not-bulky, a falling waist with steady strength is the win.</p><div class="fig"><svg id="bodyChart" role="img" aria-label="Bodyweight trend"></svg></div></div>
   <div class="card"><h2>Sessions</h2>${logs.length?`<ul class="hist">${logs.slice().reverse().slice(0,30).map(([d,l])=>{const dd=l.day||1;return `<li><div><b>${short(d)}</b> · ${getPlan(dd)?esc(getPlan(dd).t):'Workout'}<small>${countDone(l,dd)}${totalSets(dd)?` of ${totalSets(dd)}`:''} sets${l.dur?` · ${l.dur} min`:''}${l.done?'':' · not finished'}</small></div><button class="x" data-dellog="${d}" aria-label="Delete session">×</button></li>`}).join('')}</ul>`:'<p class="empty">Your sessions will list here.</p>'}</div>
   <div class="card"><h2>Backup</h2><p class="note" style="margin-top:4px">${window.claude?'Your log syncs to your Claude account when you’re signed in. You can also keep a copy.':'Your log is saved on this phone. Download a backup now and then, and before clearing browser data or changing phones.'}</p><div class="row2">${window.claude?'':'<button class="btn day" id="dlBk">Download backup</button>'}<button class="btn ghost" id="copyBk">Copy backup</button><button class="btn ghost" id="showRs">Restore</button></div><div id="rsBox" hidden style="margin-top:10px">${window.claude?'':'<label class="bl" style="margin-top:0">Restore from a backup file<input type="file" id="rsFile" accept=".json,application/json"></label><p class="note">Or paste backup text:</p>'}<textarea class="sel" id="rsText" aria-label="Backup text" placeholder="Paste a backup here"></textarea><button class="btn day" id="doRs" style="margin-top:8px">Restore this backup</button></div></div>`;
@@ -915,6 +922,55 @@ function hcLine(){const hc=S.meta.hc;if(!CAP||!hc||!hc.on)return'';
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-hc]');if(!b)return;const a=b.dataset.hc;
   if(a==='conn')hcConnect();else if(a==='sync')hcSync(true);else if(a==='perm'){const H=HCP();if(H)H.openHealthConnectSettings().catch(()=>{})}});
 if(CAP){setTimeout(()=>hcSync(false),1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)hcSync(false)})}
+
+/* ---------- water ---------- */
+const wcfg=()=>Object.assign({cup:40,cups:3,remOn:false,from:'08:00',to:'20:00',every:90},S.meta.water||{});
+const wGoal=()=>wcfg().cup*wcfg().cups;
+const waterOf=d=>{const m=S.m[mkey(d)];return (m&&m.water&&m.water[d])||[]};
+const waterTotal=d=>waterOf(d).reduce((a,x)=>a+num(x.oz),0);
+const toL=oz=>(oz*0.0295735).toFixed(1);
+function cupSVG(i,frac){const f=Math.max(0,Math.min(1,frac)),top=16,bot=92,y=bot-(bot-top)*f;
+  return `<svg viewBox="0 0 60 98" class="cup" aria-hidden="true"><defs><clipPath id="cl${i}"><path d="M9 16H51L46 89Q45 93 41 93H19Q15 93 14 89Z"/></clipPath></defs><rect class="lq" x="0" y="${y}" width="60" height="${98-y}" clip-path="url(#cl${i})"/><path class="bd" d="M9 16H51L46 89Q45 93 41 93H19Q15 93 14 89Z"/><path class="bd" d="M6 9H54V16H6Z"/><path class="bd" d="M51 28Q60 28 59 40V58Q59 66 48 66"/></svg>`}
+function cupsHTML(tot){const W=wcfg();return Array.from({length:W.cups},(_,i)=>cupSVG(i,(tot-i*W.cup)/W.cup)).join('')}
+function waterHTML(){const W=wcfg(),tot=waterTotal(dkey());
+  return `<section class="water" aria-label="Water"><div class="wtop"><div><h2>Water</h2><p class="note" style="margin:2px 0 0"><b id="wTot">${tot}</b> of ${wGoal()} oz · <span id="wL">${toL(tot)}</span> L</p></div><div class="cups" id="wCupsBox">${cupsHTML(tot)}</div></div>
+  <div class="wbtns"><button class="btn day" data-w="${W.cup}">+ Cup<small>${W.cup} oz</small></button><button class="btn ghost" data-w="${W.cup/2}">+ ½ cup<small>${W.cup/2} oz</small></button><button class="btn ghost" data-w="8">+ Glass<small>8 oz</small></button><button class="btn ghost" data-wundo aria-label="Undo last water entry">Undo</button></div></section>`}
+function updWater(){const tot=waterTotal(dkey());const t=$('#wTot');if(t){t.textContent=tot;$('#wL').textContent=toL(tot);$('#wCupsBox').innerHTML=cupsHTML(tot)}}
+function addWater(oz){const d=dkey(),mk=mkey(d),m=month(mk);m.water=m.water||{};(m.water[d]=m.water[d]||[]).push({t:Date.now(),oz});persist([mk]);updWater();
+  const tot=waterTotal(d);toast(tot>=wGoal()?`Goal reached: ${tot} oz today`:`+${oz} oz · ${tot} of ${wGoal()} oz`);syncWaterNative()}
+function undoWater(){const d=dkey(),m=S.m[mkey(d)];if(!m||!m.water||!m.water[d]||!m.water[d].length){toast('Nothing to undo today');return}
+  const x=m.water[d].pop();persist([mkey(d)]);updWater();toast(`Removed ${x.oz} oz`);syncWaterNative()}
+document.addEventListener('click',ev=>{const w=ev.target.closest('[data-w]');if(w){addWater(num(w.dataset.w));return}if(ev.target.closest('[data-wundo]'))undoWater()});
+function waterChart(){const items=[];let any=false;for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=dkey(d),v=waterTotal(k);if(v)any=true;items.push({l:String(d.getDate()),v,hi:v>=wGoal(),t:`${short(k)}: ${v} oz`})}
+  return `<div class="card" style="--day:var(--water)"><h2>Water, last 14 days</h2><p class="note" style="margin-top:4px">Ounces a day. Blue bars hit your ${wGoal()} oz goal.</p>${any?vbars(items,'oz',wGoal()):'<p class="empty">Log a cup on the Today tab to start the chart.</p>'}</div>`}
+function waterSetHTML(){const W=wcfg(),EV={60:'Every hour',90:'Every 1½ hours',120:'Every 2 hours',180:'Every 3 hours'};
+  return `<div class="card" style="--day:var(--water)"><h2>Water</h2>
+  <div class="row2"><label class="bl" style="margin-top:0;flex:1">Cup size (oz)<input type="number" id="wsCup" inputmode="numeric" min="4" max="64" value="${W.cup}"></label><label class="bl" style="margin-top:0;flex:1">Cups a day<input type="number" id="wsCups" inputmode="numeric" min="1" max="8" value="${W.cups}"></label></div>
+  <p class="note">Daily goal: ${wGoal()} oz (${toL(wGoal())} L).</p>
+  ${CAP?`<label class="chk"><input type="checkbox" id="wsRem" ${W.remOn?'checked':''}>Remind me to drink</label>
+  <div class="row2"><label class="bl" style="margin-top:0;flex:1">From<input type="time" id="wsFrom" value="${esc(W.from)}"></label><label class="bl" style="margin-top:0;flex:1">Until<input type="time" id="wsTo" value="${esc(W.to)}"></label></div>
+  <label class="bl">How often<select id="wsEvery">${[60,90,120,180].map(m=>`<option value="${m}" ${m===W.every?'selected':''}>${EV[m]}</option>`).join('')}</select></label>
+  <p class="note">Reminders stop for the day once you hit your goal. Each one has buttons to log water without opening the app.</p>`:'<p class="note">Water reminders on your phone screen are in the Android app.</p>'}</div>`}
+$('#plan').addEventListener('change',ev=>{const t=ev.target,W=wcfg();if(!t.id||t.id.indexOf('ws')!==0)return;
+  if(t.id==='wsCup')W.cup=Math.max(4,Math.min(64,Math.round(num(t.value))||40));else if(t.id==='wsCups')W.cups=Math.max(1,Math.min(8,Math.round(num(t.value))||3));
+  else if(t.id==='wsRem')W.remOn=t.checked;else if(t.id==='wsFrom'&&t.value)W.from=t.value;else if(t.id==='wsTo'&&t.value)W.to=t.value;else if(t.id==='wsEvery')W.every=+t.value;
+  S.meta.water=W;persist(['meta']);if(t.id==='wsCup'||t.id==='wsCups')renderPlan();
+  if(t.id==='wsRem'&&t.checked)notifyOK(true).then(()=>syncWaterNative());else syncWaterNative();if(CAP)regWaterActions()});
+async function regWaterActions(){const LN=NP('LocalNotifications');if(!LN)return;const W=wcfg();
+  try{await LN.registerActionTypes({types:[{id:'WATER',actions:[{id:'half',title:`Log ${W.cup/2} oz`},{id:'cup',title:`Log ${W.cup} oz`}]}]})}catch(e){}}
+async function syncWaterNative(){const LN=NP('LocalNotifications');if(!LN)return;const W=wcfg();
+  const ids=[];for(let i=0;i<80;i++)ids.push({id:3000+i});try{await LN.cancel({notifications:ids})}catch(e){}
+  if(!W.remOn)return;const[fh,fm]=W.from.split(':').map(Number),[th,tm]=W.to.split(':').map(Number),goal=wGoal(),now=Date.now(),list=[];
+  for(let day=0;day<4;day++){const base=new Date();base.setHours(0,0,0,0);base.setDate(base.getDate()+day);const dk=dkey(base),tot=day===0?waterTotal(dk):0;
+    if(day===0&&tot>=goal)continue;
+    let t=new Date(base);t.setHours(fh,fm,0,0);const end=new Date(base);end.setHours(th,tm,0,0);
+    for(let i=0;t<=end&&i<20;i++,t=new Date(+t+W.every*60e3)){if(+t<=now+60e3)continue;
+      list.push({id:3000+day*20+i,title:'Time for some water',body:day===0?`${tot} of ${goal} oz so far today.`:`Today's goal: ${W.cups} cups (${goal} oz).`,schedule:{at:new Date(t),allowWhileIdle:true},actionTypeId:'WATER'})}}
+  await sched(list)}
+if(CAP){const LN=NP('LocalNotifications');regWaterActions();
+  if(LN){try{LN.addListener('localNotificationActionPerformed',ev=>{const n=(ev&&ev.notification)||{},W=wcfg();if(n.actionTypeId!=='WATER')return;
+    if(ev.actionId==='half')addWater(W.cup/2);else if(ev.actionId==='cup')addWater(W.cup);else location.hash='#today'})}catch(e){}}
+  setTimeout(()=>syncWaterNative(),1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden){updWater();syncWaterNative()}})}
 
 /* ---------- routing + boot ---------- */
 const VIEWS=['today','plan','walk','meals','fast','progress'];let view='today';
