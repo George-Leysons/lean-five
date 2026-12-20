@@ -1,4 +1,4 @@
-# Lean Five Trainer
+# StrongRoot
 
 A phone-first workout planner and tracker: five 30-minute dumbbell sessions (push, pull, full body), a workout builder, walk log, intermittent-fasting timer, plant-based meal guide and progress charts.
 

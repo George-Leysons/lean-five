@@ -1,5 +1,5 @@
-// Lean Five offline cache. Bump VERSION when you publish changes.
-const VERSION = 'lean-five-v1';
+// StrongRoot offline cache. Bump VERSION when you publish changes.
+const VERSION = 'strongroot-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

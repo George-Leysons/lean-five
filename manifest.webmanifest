@@ -1,6 +1,6 @@
 {
-  "name": "Lean Five Trainer",
-  "short_name": "Lean Five",
+  "name": "StrongRoot",
+  "short_name": "StrongRoot",
   "description": "Workout planner and tracker, walk log and fasting timer.",
   "start_url": "./#today",
   "scope": "./",

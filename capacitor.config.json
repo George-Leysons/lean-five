@@ -1,6 +1,6 @@
 {
   "appId": "app.leanfive.trainer",
-  "appName": "Lean Five",
+  "appName": "StrongRoot",
   "webDir": "www",
   "android": { "backgroundColor": "#ffffff" },
   "plugins": {

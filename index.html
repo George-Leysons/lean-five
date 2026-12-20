@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lean Five Trainer</title>
+<title>StrongRoot</title>
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffffff">
@@ -39,7 +39,7 @@ button{cursor:pointer}
 <style>
 .top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:8px;font:800 22px "Barlow Condensed",sans-serif}
-.logo{width:34px;height:34px;border-radius:9px;display:block}
+.logo{width:34px;height:34px;border-radius:9px;display:block;background:#fff;border:1px solid var(--line)}.brand span{letter-spacing:.3px}.brand b{font-weight:800;color:var(--ink)}.brand i{font-style:normal;font-weight:800;color:light-dark(#326312,#7fbf3f)}
 .sync{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;white-space:nowrap}.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}.sync.ok::before{background:var(--good)}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs div{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -49,7 +49,7 @@ nav.tabs a[aria-current=page]{color:var(--ink)}nav.tabs a[aria-current=page] svg
 .view{display:none;padding-top:16px}.view.on{display:block}
 </style>
 <div class="app">
-<header class="top"><div class="brand"><img class="logo" src="icon-192.png" alt="" width="34" height="34">Lean Five</div><span class="sync" id="sync">Loading</span></header>
+<header class="top"><div class="brand"><img class="logo" src="icon-192.png" alt="" width="34" height="34"><span><b>Strong</b><i>Root</i></span></div><span class="sync" id="sync">Loading</span></header>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,46%);gap:12px;align-items:center}
@@ -812,11 +812,11 @@ $('#progress').addEventListener('submit',ev=>{ev.preventDefault();const f=ev.tar
   month(mkey(d)).body.push({id:Date.now().toString(36),d,lb,waist:num(f.waist.value)});persist([mkey(d)]);hcSaveWeight(lb);renderProgress();toast(`Weigh-in logged · ${fmt(lb)} lb`)});
 $('#progress').addEventListener('click',ev=>{const t=ev.target;
   const dl=t.closest('[data-dellog]');if(dl){snapshot();const d=dl.dataset.dellog;delete S.m[mkey(d)].logs[d];persist([mkey(d)]);renderProgress();toast('Session deleted',true);return}
-  if(t.closest('#dlBk')&&CAP&&NP('Filesystem')&&NP('Share')){const name=`lean-five-backup-${dkey()}.json`;NP('Filesystem').writeFile({path:name,data:JSON.stringify(S),directory:'CACHE',encoding:'utf8'}).then(r=>NP('Share').share({title:'Lean Five backup',url:r.uri,dialogTitle:'Save your backup'})).catch(()=>toast('Couldn’t save the backup file; use Copy backup'));return}
-  if(t.closest('#dlBk')){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`lean-five-backup-${dkey()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup downloaded');return}
+  if(t.closest('#dlBk')&&CAP&&NP('Filesystem')&&NP('Share')){const name=`strongroot-backup-${dkey()}.json`;NP('Filesystem').writeFile({path:name,data:JSON.stringify(S),directory:'CACHE',encoding:'utf8'}).then(r=>NP('Share').share({title:'StrongRoot backup',url:r.uri,dialogTitle:'Save your backup'})).catch(()=>toast('Couldn’t save the backup file; use Copy backup'));return}
+  if(t.closest('#dlBk')){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`strongroot-backup-${dkey()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup downloaded');return}
   if(t.closest('#copyBk')){const txt=JSON.stringify(S);navigator.clipboard.writeText(txt).then(()=>toast('Backup copied')).catch(()=>{$('#rsBox').hidden=false;$('#rsText').value=txt;$('#rsText').select();toast('Select all and copy the text below')});return}
   if(t.closest('#showRs')){$('#rsBox').hidden=!$('#rsBox').hidden;return}
-  if(t.closest('#doRs')){try{const o=JSON.parse($('#rsText').value);if(!o||typeof o.m!=='object'||typeof o.meta!=='object')throw 0;snapshot();S=o;persist(['meta',...Object.keys(S.m)]);render();toast('Backup restored',true)}catch(e){toast('That doesn’t look like a Lean Five backup')}}});
+  if(t.closest('#doRs')){try{const o=JSON.parse($('#rsText').value);if(!o||typeof o.m!=='object'||typeof o.meta!=='object')throw 0;snapshot();S=o;persist(['meta',...Object.keys(S.m)]);render();toast('Backup restored',true)}catch(e){toast('That doesn’t look like a StrongRoot backup')}}});
 
 /* ---------- meals ---------- */
 const PREP=['Cook a pot of quinoa and one of brown rice','Instant Pot chickpeas and black beans (or open cans)','Press and bake or air-fry a block of tofu','Roast two trays of veg','Make lemon-tahini dressing and the curry blend','Bag and freeze smoothie packs for the week','Slice and freeze ripe bananas for nice cream'];
@@ -863,7 +863,7 @@ function remindersHTML(){
   <label class="chk"><input type="checkbox" id="rWin" ${R.winEnd?'checked':''}>Alert 30 minutes before the eating window closes</label>
   <p class="note" id="rPerm"></p></div>`}
 async function saveRem(patch){S.meta.remind=Object.assign(rem(),patch);persist(['meta']);
-  const ok=await notifyOK(true);const pm=$('#rPerm');if(pm)pm.textContent=ok?'':'Notifications are off for Lean Five. Turn them on in Settings → Apps → Lean Five → Notifications.';
+  const ok=await notifyOK(true);const pm=$('#rPerm');if(pm)pm.textContent=ok?'':'Notifications are off for StrongRoot. Turn them on in Settings → Apps → StrongRoot → Notifications.';
   await syncWorkNative();await syncFastNative()}
 $('#plan').addEventListener('change',ev=>{const t=ev.target;
   if(t.id==='rWork')saveRem({workOn:t.checked});else if(t.id==='rTime'&&t.value)saveRem({workTime:t.value});
